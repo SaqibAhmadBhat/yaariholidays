@@ -4,7 +4,7 @@ import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "How Yaari Holidays handles customer enquiry data and privacy.",
+  description: "How Yaari Holidays handles website privacy and direct WhatsApp/phone enquiries.",
   alternates: { canonical: "/privacy" },
 };
 
@@ -16,19 +16,19 @@ export default function PrivacyPage() {
       <p className="text-xs text-muted-slate">Last updated: December 26, 2026</p>
       <div className="space-y-4 text-sm sm:text-base text-muted-slate leading-relaxed">
         <p>
-          <strong>{BUSINESS_INFO.name}</strong> ({BUSINESS_INFO.address.full}) respects the privacy of every traveller visiting our website and requesting travel quotations.
+          <strong>{BUSINESS_INFO.name}</strong> ({BUSINESS_INFO.address.full}) operates a static, privacy-respecting travel website with no customer accounts, no third-party ad trackers, and no server-side enquiry database.
         </p>
-        <h2 className="font-serif text-xl text-ink-slate pt-2">1. Information We Collect</h2>
+        <h2 className="font-serif text-xl text-ink-slate pt-2">1. Direct WhatsApp &amp; Phone Enquiries</h2>
         <p>
-          When you submit an enquiry form, we collect only the details you choose to provide—such as your name, mobile number, optional email address, travel dates, group size, and trip preferences—solely to prepare your quotation and coordinate your Kashmir travel inquiry.
+          Our WhatsApp Enquiry Builder validates your trip preferences solely inside your own browser to format a message for your review. Personal enquiry details entered into the form are never stored in browser <code>localStorage</code>, analytics tools, or external databases.
         </p>
-        <h2 className="font-serif text-xl text-ink-slate pt-2">2. Local Shortlists &amp; Cookies</h2>
+        <h2 className="font-serif text-xl text-ink-slate pt-2">2. Optional Saved Shortlists</h2>
         <p>
-          Saved trips, package comparisons, and custom Smart Trip Planner drafts are stored locally in your browser&apos;s storage for your convenience. Administrative staff sessions use secure HTTP-only cookies.
+          If you choose to bookmark packages, compare itineraries, or save a custom Smart Trip Planner route, those non-personal trip preferences are stored locally in your browser&apos;s storage and can be cleared anytime.
         </p>
-        <h2 className="font-serif text-xl text-ink-slate pt-2">3. Data Sharing &amp; Deletion Requests</h2>
+        <h2 className="font-serif text-xl text-ink-slate pt-2">3. Contact for Questions</h2>
         <p>
-          We never sell personal customer contact details to third-party marketing lists. Customer records are shared only with confirmed accommodation or ground transport partners necessary to fulfil a booked itinerary. To update or remove an enquiry record, contact {BUSINESS_INFO.founder.name} ({BUSINESS_INFO.founder.phone}) or {BUSINESS_INFO.salesManager.name} ({BUSINESS_INFO.salesManager.phones[0]}).
+          For any privacy questions or booking updates, contact {BUSINESS_INFO.founder.name} ({BUSINESS_INFO.founder.phone}) or {BUSINESS_INFO.salesManager.name} ({BUSINESS_INFO.salesManager.phones[0]}).
         </p>
       </div>
     </div>

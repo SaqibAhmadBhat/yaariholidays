@@ -7,27 +7,27 @@ import { ChevronLeft, ChevronRight, Compass, ArrowRight } from "lucide-react";
 
 const HERO_SLIDES = [
   {
-    image: "/images/hero/hero-dal-lake.jpg",
+    image: "/images/hero/kashmir-dal-lake.webp",
     alt: "Char Chinar island and morning reflections across Dal Lake, Srinagar",
     caption: "Dal Lake, Srinagar",
   },
   {
-    image: "/images/hero/hero-gulmarg-snow.jpg",
-    alt: "Snow-covered pine forest and meadows in Gulmarg, Kashmir",
-    caption: "Gulmarg Alpine Meadows",
+    image: "/images/hero/kashmir-snowfall.webp",
+    alt: "Gulmarg Gondola ascending over snow-blanketed pine mountains in winter",
+    caption: "Winter Snow in Gulmarg",
   },
   {
-    image: "/images/destinations/pahalgam.jpg",
+    image: "/images/destinations/pahalgam.webp",
     alt: "Glacial Lidder River winding through pine forests in Pahalgam",
     caption: "Lidder Valley, Pahalgam",
   },
   {
-    image: "/images/destinations/sonamarg.jpg",
-    alt: "Snow-capped mountains rising above Sonamarg pastures",
-    caption: "Sonamarg, Meadow of Gold",
+    image: "/images/hero/kashmir-autumn.webp",
+    alt: "Golden Chinar foliage along tranquil lakeside waters in Srinagar",
+    caption: "Autumn Chinar Season",
   },
   {
-    image: "/images/hero/hero-tulips.jpg",
+    image: "/images/hero/kashmir-spring.webp",
     alt: "Spring tulip gardens blooming below Zabarwan ridges in Srinagar",
     caption: "Spring in Srinagar",
   },
@@ -61,16 +61,17 @@ export function HeroCarousel() {
 
   return (
     <section className="relative min-h-[540px] sm:min-h-[600px] lg:min-h-[660px] flex items-end bg-deep-navy text-snow-white overflow-hidden">
-      {/* Background slides — SSR renders primary LCP slide; remaining slides mount after hydration */}
       {HERO_SLIDES.map((slide, idx) => {
-        if (idx !== 0 && !hydrated) return null;
+        const isCurrent = idx === activeIndex;
+        const isNext = hydrated && idx === (activeIndex + 1) % HERO_SLIDES.length;
+        if (!isCurrent && !isNext) return null;
         return (
           <div
             key={slide.image}
             className={`absolute inset-0 transition-opacity duration-1000 ${
-              idx === activeIndex ? "opacity-100 z-0" : "opacity-0 -z-10 pointer-events-none"
+              isCurrent ? "opacity-100 z-0" : "opacity-0 -z-10 pointer-events-none"
             }`}
-            aria-hidden={idx !== activeIndex}
+            aria-hidden={!isCurrent}
           >
             <Image
               src={slide.image}
@@ -78,7 +79,7 @@ export function HeroCarousel() {
               fill
               priority={idx === 0}
               fetchPriority={idx === 0 ? "high" : "auto"}
-              sizes="100vw"
+              sizes="(max-width: 640px) 480px, 100vw"
               className="object-cover object-center"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-deep-navy/90 via-deep-navy/45 to-deep-navy/25" />
@@ -86,7 +87,6 @@ export function HeroCarousel() {
         );
       })}
 
-      {/* Foreground Content */}
       <div className="editorial-container relative z-10 w-full py-12 sm:py-16 lg:py-20">
         <div className="max-w-2xl space-y-5">
           <p className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] font-semibold text-warm-ivory/90">
@@ -117,7 +117,6 @@ export function HeroCarousel() {
           </div>
         </div>
 
-        {/* Manual Slide Controls with accessible >=28px tap targets */}
         <div className="mt-8 pt-5 border-t border-snow-white/20 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-1">
             {HERO_SLIDES.map((s, idx) => (

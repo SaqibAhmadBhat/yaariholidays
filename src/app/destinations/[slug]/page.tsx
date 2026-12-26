@@ -75,7 +75,8 @@ export default async function DestinationDetailPage({
           alt={dest.imageAlt}
           fill
           priority
-          sizes="100vw"
+          fetchPriority="high"
+          sizes="(max-width: 640px) 480px, 100vw"
           className="object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-deep-navy/90 via-deep-navy/45 to-deep-navy/20" />
@@ -246,7 +247,7 @@ export default async function DestinationDetailPage({
                 Permits, Local Tips &amp; Accessibility
               </h2>
               <div className="rounded-xl border border-logo-crimson/35 bg-logo-crimson/5 p-5 space-y-2">
-                <p className="text-xs uppercase tracking-wider font-semibold text-logo-crimson flex items-center gap-1.5">
+                <p className="text-xs uppercase tracking-wider font-semibold text-logo-crimson-dark flex items-center gap-1.5">
                   <AlertCircle className="h-4 w-4" aria-hidden="true" />
                   Permits, Road Rules &amp; Advisories
                 </p>

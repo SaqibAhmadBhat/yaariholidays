@@ -3,16 +3,16 @@ import fs from "fs";
 import path from "path";
 
 const SCREENSHOT_DIR =
-  "/Users/saqibahmadbhat/.gemini/antigravity/brain/fdd4c25a-0d8e-48b7-bfb7-a700c76a8a8a/scratch/screenshots";
+  "/Users/saqibahmadbhat/.gemini/antigravity/brain/fdd4c25a-0d8e-48b7-bfb7-a700c76a8a8a/scratch/screenshots_phase2";
 
 const VIEWPORTS = [320, 360, 390, 430, 768, 1024, 1280, 1440, 1920];
 
-test.describe("Yaari Holidays Production E2E & Visual Audit", () => {
+test.describe("Yaari Holidays Static Export E2E & Visual Audit", () => {
   test.beforeAll(() => {
     fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
   });
 
-  test("Homepage renders cleanly with zero console errors, JSON-LD, and working Tour Finder & Seasonal Guide", async ({
+  test("Homepage renders cleanly with zero console errors, valid JSON-LD, zero broken images, and working Tour Finder & Seasonal Guide", async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -24,9 +24,27 @@ test.describe("Yaari Holidays Production E2E & Visual Audit", () => {
     await expect(page.getByRole("heading", { name: "Kashmir, Your Way.", level: 1 })).toBeVisible();
     await expect(page.getByRole("link", { name: /Plan My Trip/i }).first()).toBeVisible();
 
-    const ldCount = await page.locator('script[type="application/ld+json"]').count();
-    expect(ldCount).toBeGreaterThanOrEqual(3);
+    // Verify zero email anywhere on homepage
+    const bodyText = await page.locator("body").innerText();
+    expect(bodyText).not.toMatch(/info@yaariholidays/i);
 
+    // Validate JSON-LD parses cleanly
+    const ldBlocks = await page.locator('script[type="application/ld+json"]').allInnerTexts();
+    expect(ldBlocks.length).toBeGreaterThanOrEqual(4);
+    for (const raw of ldBlocks) {
+      const parsed = JSON.parse(raw);
+      expect(parsed["@context"]).toBe("https://schema.org");
+    }
+
+    // Check visible images loaded cleanly
+    const brokenImgs = await page.evaluate(() => {
+      return Array.from(document.images)
+        .filter((img) => img.complete && img.naturalWidth === 0)
+        .map((img) => img.src);
+    });
+    expect(brokenImgs).toEqual([]);
+
+    // Seasonal Guide switching
     await page.getByRole("tab", { name: "Winter" }).click();
     await expect(
       page.getByRole("heading", {
@@ -46,7 +64,7 @@ test.describe("Yaari Holidays Production E2E & Visual Audit", () => {
     expect(errors).toEqual([]);
   });
 
-  test("Zero horizontal overflow across all 9 required viewports (320px to 1920px)", async ({
+  test("Zero horizontal overflow across all 9 required viewports (320px to 1920px) + sticky mobile bar", async ({
     page,
   }) => {
     test.setTimeout(90_000);
@@ -61,6 +79,7 @@ test.describe("Yaari Holidays Production E2E & Visual Audit", () => {
       expect(overflow, `Horizontal overflow detected at ${width}px`).toBe(false);
 
       if (width === 390) {
+        await expect(page.getByRole("region", { name: "Quick Contact Actions" })).toBeVisible();
         await page.screenshot({
           path: path.join(SCREENSHOT_DIR, "home-mobile-390.png"),
           fullPage: false,
@@ -73,7 +92,7 @@ test.describe("Yaari Holidays Production E2E & Visual Audit", () => {
     }
   });
 
-  test("Packages filtering, Save & Compare workflow, and Package Detail PDF button", async ({
+  test("Packages filtering, Save & Compare workflow, noindex meta, and Package Detail FAQs & PDF", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -95,19 +114,27 @@ test.describe("Yaari Holidays Production E2E & Visual Audit", () => {
 
     await page.goto("/saved-trips", { waitUntil: "load" });
     await expect(page.getByText("Lakeside & Pine Valley Honeymoon").first()).toBeVisible();
+    const savedRobots = await page.locator('meta[name="robots"]').getAttribute("content");
+    expect(savedRobots).toContain("noindex");
 
     await page.goto("/compare", { waitUntil: "load" });
     await expect(page.getByText("Lakeside & Pine Valley Honeymoon").first()).toBeVisible();
+    const compareRobots = await page.locator('meta[name="robots"]').getAttribute("content");
+    expect(compareRobots).toContain("noindex");
 
     await page.goto("/packages/classic-srinagar-gulmarg-escape", { waitUntil: "load" });
-    await expect(page.getByRole("button", { name: /Download PDF Itinerary/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Download PDF/i })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /Package Customisation & Booking FAQs/i })
+    ).toBeVisible();
+
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, "package-detail-desktop.png"),
       fullPage: false,
     });
   });
 
-  test("10-Step Smart Trip Planner generates realistic itinerary and transitions to quote", async ({
+  test("10-Step Smart Trip Planner generates suggested itinerary, allows Step 9 editing/comparing, and prepares WhatsApp quote", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 850 });
@@ -117,32 +144,65 @@ test.describe("Yaari Holidays Production E2E & Visual Audit", () => {
       await page.getByRole("button", { name: "Continue" }).click();
     }
 
-    await page.getByRole("button", { name: /Generate Realistic Itinerary/i }).click();
-    await expect(page.getByText(/Step 8: Realistic Kashmir Route Generated/i)).toBeVisible();
+    await page.getByRole("button", { name: /Generate Suggested Itinerary/i }).click();
+    await expect(page.getByText(/Step 8: Suggested Itinerary Generated/i)).toBeVisible();
     await expect(page.getByText(/Arrive in Srinagar/i).first()).toBeVisible();
 
+    await page.getByRole("button", { name: "Edit & Compare", exact: true }).click();
+    await expect(page.getByText(/Adjust Destinations in This Suggested Itinerary/i)).toBeVisible();
+    await page.getByRole("button", { name: /Compare \+1 Day Alternative/i }).click();
+    await expect(page.getByText(/Relaxed \+1 Day Alternative/i)).toBeVisible();
+
     await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, "planner-generated-desktop.png"),
+      path: path.join(SCREENSHOT_DIR, "planner-edit-desktop.png"),
       fullPage: false,
     });
   });
 
-  test("Destinations, Map, Journal, Contact Enquiry & Status Lookup, and Admin auth guard", async ({
+  test("Destinations, Services Detail, Map, Journal, WhatsApp-First Enquiry Form, and SEO Sitemap/Robots", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
+
+    // Destination check
     await page.goto("/destinations/gulmarg", { waitUntil: "load" });
     await expect(page.getByRole("heading", { name: "Gulmarg", level: 1 })).toBeVisible();
     await expect(page.getByText(/jammukashmircablecar\.com/i).first()).toBeVisible();
 
+    // Dedicated Service detail page check
+    await page.goto("/services/airport-transfers", { waitUntil: "load" });
+    await expect(
+      page.getByRole("heading", { name: "Srinagar Airport Pickup & Drop", level: 1 })
+    ).toBeVisible();
+
+    // Map check
     await page.goto("/map", { waitUntil: "load" });
     await expect(page.getByRole("heading", { name: "Interactive Kashmir Map", level: 1 })).toBeVisible();
-    await page.waitForTimeout(1000);
+
+    // WhatsApp-First Enquiry Builder on Contact page (zero localStorage PII, review before send)
+    await page.goto("/contact", { waitUntil: "load" });
+    await page.getByLabel(/Customer Name/i).fill("Zoya Khan");
+    await page.getByLabel(/Mobile Number/i).fill("+91 9810098765");
+    await page.getByLabel(/Arrival Date/i).fill("2027-05-10");
+    await page.getByLabel(/Departure Date/i).fill("2027-05-16");
+    await page.getByRole("button", { name: /Review WhatsApp Enquiry/i }).click();
+
+    await expect(page.getByRole("heading", { name: "Your Prepared Enquiry Message" })).toBeVisible();
+    const previewVal = await page.getByLabel("Editable WhatsApp enquiry message").inputValue();
+    expect(previewVal).toContain("Name: Zoya Khan");
+    expect(previewVal).toContain("Travel dates: 2027-05-10 to 2027-05-16");
+
+    // Verify customer enquiry PII was NOT stored in localStorage
+    const lsDump = await page.evaluate(() => JSON.stringify(window.localStorage));
+    expect(lsDump).not.toContain("Zoya Khan");
+    expect(lsDump).not.toContain("9810098765");
+
     await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, "map-desktop.png"),
+      path: path.join(SCREENSHOT_DIR, "contact-whatsapp-preview.png"),
       fullPage: false,
     });
 
+    // Mobile destinations check
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/destinations", { waitUntil: "load" });
     await page.screenshot({
@@ -150,35 +210,20 @@ test.describe("Yaari Holidays Production E2E & Visual Audit", () => {
       fullPage: false,
     });
 
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto("/contact", { waitUntil: "load" });
-    await page.getByLabel(/Full Name/i).fill("Zoya Khan");
-    await page.locator('input[name="mobileNumber"]').fill("+91 9810098765");
-    await page.getByLabel(/Preferred Travel Dates/i).fill("10-16 June 2027");
-    await page.getByRole("button", { name: /Request Personalised Quote/i }).click();
-
-    await expect(page.getByText(/Thank You — Reference YH-/i)).toBeVisible();
-    const refText = await page.getByText(/Thank You — Reference YH-/i).innerText();
-    const refMatch = refText.match(/YH-\d{4}-\d{4}/);
-    expect(refMatch).not.toBeNull();
-
-    await page.getByLabel("Enquiry reference code").fill(refMatch![0]);
-    await page.getByLabel("Last 4 digits of mobile number").fill("8765");
-    await page.getByRole("button", { name: /Check Status/i }).click();
-    await expect(page.getByText(refMatch![0]).last()).toBeVisible();
-
-    await page.goto("/admin");
-    await expect(page).toHaveURL(/\/admin\/login/);
-
+    // Verify SEO sitemap excludes /saved-trips & /compare and includes /services/*
     const sitemapRes = await page.request.get("/sitemap.xml");
     expect(sitemapRes.status()).toBe(200);
     const sitemapBody = await sitemapRes.text();
     expect(sitemapBody).toContain("/destinations/gurez-valley");
+    expect(sitemapBody).toContain("/services/airport-transfers");
     expect(sitemapBody).toContain("/journal/gulmarg-gondola-booking-guide");
+    expect(sitemapBody).not.toContain("/saved-trips");
+    expect(sitemapBody).not.toContain("/compare");
 
     const robotsRes = await page.request.get("/robots.txt");
     expect(robotsRes.status()).toBe(200);
     const robotsBody = await robotsRes.text();
-    expect(robotsBody).toContain("Disallow: /admin");
+    expect(robotsBody).toContain("Disallow: /saved-trips");
+    expect(robotsBody).toContain("Disallow: /compare");
   });
 });

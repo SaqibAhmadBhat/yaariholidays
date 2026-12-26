@@ -40,7 +40,7 @@ export default function AboutPage() {
 
         <div className="lg:col-span-6 relative h-72 sm:h-96 rounded-2xl overflow-hidden border border-hairline">
           <Image
-            src="/images/hero/hero-dal-lake.jpg"
+            src="/images/hero/kashmir-dal-lake.webp"
             alt="Char Chinar island on Dal Lake in Srinagar"
             fill
             sizes="(max-width: 1024px) 100vw, 50vw"

@@ -3,9 +3,10 @@ import { Lora, DM_Sans } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { FloatingContactBar } from "@/components/layout/FloatingContactBar";
 import { SavedTripsProvider } from "@/components/providers/SavedTripsProvider";
 import { JsonLd } from "@/components/shared/JsonLd";
-import { buildTravelAgencySchema, buildWebSiteSchema } from "@/lib/seo";
+import { buildTravelAgencySchema, buildWebSiteSchema, SEO_DEFAULTS } from "@/data/seo";
 import { BUSINESS_INFO, SITE_URL } from "@/data/business";
 
 const lora = Lora({
@@ -25,11 +26,10 @@ const dmSans = DM_Sans({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Yaari Holidays | Srinagar Kashmir Travel Agency & Tailored Kashmir Tours",
+    default: SEO_DEFAULTS.defaultTitle,
     template: "%s | Yaari Holidays",
   },
-  description:
-    "Plan your Kashmir holiday with Yaari Holidays in Humhama, Srinagar. Bespoke family packages, honeymoon tours, Dal & Nigeen houseboats, private cabs, and 18 local destination guides.",
+  description: SEO_DEFAULTS.defaultDescription,
   alternates: {
     canonical: "/",
   },
@@ -51,9 +51,9 @@ export const metadata: Metadata = {
       "Local Srinagar travel agency near Srinagar Airport offering curated Kashmir family, honeymoon, and offbeat valley itineraries.",
     images: [
       {
-        url: "/images/hero/hero-dal-lake.jpg",
-        width: 1600,
-        height: 900,
+        url: SEO_DEFAULTS.defaultOgImage,
+        width: 1400,
+        height: 787,
         alt: "Char Chinar and calm waters on Dal Lake, Srinagar",
       },
     ],
@@ -63,7 +63,7 @@ export const metadata: Metadata = {
     title: "Yaari Holidays | Kashmir, Your Way.",
     description:
       "Local Srinagar travel agency offering tailored Kashmir holiday packages, houseboats, and transparent itinerary planning.",
-    images: ["/images/hero/hero-dal-lake.jpg"],
+    images: [SEO_DEFAULTS.defaultOgImage],
   },
 };
 
@@ -89,6 +89,7 @@ export default function RootLayout({
             {children}
           </main>
           <Footer />
+          <FloatingContactBar />
         </SavedTripsProvider>
       </body>
     </html>

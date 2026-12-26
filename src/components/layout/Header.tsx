@@ -16,22 +16,8 @@ import {
 import { BUSINESS_INFO } from "@/data/business";
 import { PACKAGE_CATEGORIES } from "@/data/packages";
 import { DESTINATIONS } from "@/data/destinations";
+import { DESTINATION_MEGA_GROUPS, PRIMARY_NAV_LINKS } from "@/data/navigation";
 import { useSavedTrips } from "@/components/providers/SavedTripsProvider";
-
-const DESTINATION_GROUPS = [
-  {
-    region: "Lakes & Gardens",
-    items: ["srinagar", "dal-lake", "nigeen-lake", "mughal-gardens", "dachigam"],
-  },
-  {
-    region: "Alpine Meadows",
-    items: ["gulmarg", "tangmarg", "sonamarg", "doodhpathri", "yusmarg"],
-  },
-  {
-    region: "South & Frontier",
-    items: ["pahalgam", "aru-valley", "betaab-valley", "aharbal", "kokernag", "verinag", "gurez-valley", "bangus-valley"],
-  },
-];
 
 export function Header() {
   const pathname = usePathname();
@@ -62,7 +48,7 @@ export function Header() {
       className="sticky top-0 z-50 border-b border-hairline bg-snow-white/95 backdrop-blur-md"
       onMouseLeave={() => setActiveMega(null)}
     >
-      {/* Subtle utility contact bar */}
+      {/* Utility contact bar */}
       <div className="bg-deep-navy text-snow-white text-xs py-1.5">
         <div className="editorial-container flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
@@ -108,56 +94,50 @@ export function Header() {
         </Link>
 
         {/* Desktop Nav */}
-        <nav aria-label="Primary Navigation" className="hidden xl:flex items-center gap-3.5 2xl:gap-5 text-[13px] 2xl:text-sm font-medium text-ink-slate whitespace-nowrap">
-          <Link href="/" className={`hover:text-kashmir-blue transition-colors ${pathname === "/" ? "text-kashmir-blue font-semibold" : ""}`}>
-            Home
-          </Link>
+        <nav
+          aria-label="Primary Navigation"
+          className="hidden xl:flex items-center gap-3.5 2xl:gap-5 text-[13px] 2xl:text-sm font-medium text-ink-slate whitespace-nowrap"
+        >
+          {PRIMARY_NAV_LINKS.map((item) => {
+            const isActive =
+              item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
 
-          <div
-            className="relative"
-            onMouseEnter={() => setActiveMega("packages")}
-          >
-            <button
-              type="button"
-              onClick={() => setActiveMega(activeMega === "packages" ? null : "packages")}
-              aria-expanded={activeMega === "packages"}
-              className={`inline-flex items-center gap-1 py-2 whitespace-nowrap hover:text-kashmir-blue transition-colors ${pathname.startsWith("/packages") ? "text-kashmir-blue font-semibold" : ""}`}
-            >
-              <span>Packages</span>
-              <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          </div>
+            if (item.megaMenu) {
+              return (
+                <div
+                  key={item.href}
+                  className="relative"
+                  onMouseEnter={() => setActiveMega(item.megaMenu)}
+                >
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setActiveMega(activeMega === item.megaMenu ? null : item.megaMenu)
+                    }
+                    aria-expanded={activeMega === item.megaMenu}
+                    className={`inline-flex items-center gap-1 py-2 whitespace-nowrap hover:text-kashmir-blue transition-colors ${
+                      isActive ? "text-kashmir-blue font-semibold" : ""
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              );
+            }
 
-          <div
-            className="relative"
-            onMouseEnter={() => setActiveMega("destinations")}
-          >
-            <button
-              type="button"
-              onClick={() => setActiveMega(activeMega === "destinations" ? null : "destinations")}
-              aria-expanded={activeMega === "destinations"}
-              className={`inline-flex items-center gap-1 py-2 hover:text-kashmir-blue transition-colors ${pathname.startsWith("/destinations") ? "text-kashmir-blue font-semibold" : ""}`}
-            >
-              <span>Destinations</span>
-              <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          </div>
-
-          <Link href="/experiences" className={`hover:text-kashmir-blue transition-colors ${pathname === "/experiences" ? "text-kashmir-blue font-semibold" : ""}`}>
-            Experiences
-          </Link>
-          <Link href="/services" className={`hover:text-kashmir-blue transition-colors ${pathname === "/services" ? "text-kashmir-blue font-semibold" : ""}`}>
-            Services
-          </Link>
-          <Link href="/journal" className={`hover:text-kashmir-blue transition-colors ${pathname.startsWith("/journal") ? "text-kashmir-blue font-semibold" : ""}`}>
-            Travel Guide
-          </Link>
-          <Link href="/about" className={`hover:text-kashmir-blue transition-colors ${pathname === "/about" ? "text-kashmir-blue font-semibold" : ""}`}>
-            About Us
-          </Link>
-          <Link href="/contact" className={`hover:text-kashmir-blue transition-colors ${pathname === "/contact" ? "text-kashmir-blue font-semibold" : ""}`}>
-            Contact
-          </Link>
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`hover:text-kashmir-blue transition-colors ${
+                  isActive ? "text-kashmir-blue font-semibold" : ""
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
 
         {/* Action Cluster */}
@@ -257,7 +237,7 @@ export function Header() {
       {activeMega === "destinations" && (
         <div className="hidden xl:block border-t border-hairline bg-snow-white shadow-lg">
           <div className="editorial-container py-7 grid grid-cols-12 gap-8">
-            {DESTINATION_GROUPS.map((grp) => (
+            {DESTINATION_MEGA_GROUPS.map((grp) => (
               <div key={grp.region} className="col-span-4">
                 <h2 className="text-xs font-sans uppercase tracking-wider font-semibold text-muted-slate mb-3">
                   {grp.region}

@@ -1,7 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
+  ArrowDown,
+  ArrowUp,
   Bookmark,
   Check,
   ChevronLeft,
@@ -10,8 +13,11 @@ import {
   Download,
   Info,
   MapPin,
+  Plus,
   RotateCcw,
+  Scale,
   Share2,
+  Trash2,
 } from "lucide-react";
 import type { GeneratedItinerary, PlannerInput } from "@/types";
 import { DESTINATIONS } from "@/data/destinations";
@@ -65,22 +71,36 @@ const STEP_LABELS = [
   "Transport",
   "Optional Budget",
   "Generated Itinerary",
-  "Review & Edit",
-  "Request Quote",
+  "Edit & Compare",
+  "WhatsApp Quote",
 ];
 
-export function SmartTripPlanner({ initialMonth = "April" }: { initialMonth?: string }) {
+export function SmartTripPlanner() {
+  const searchParams = useSearchParams();
+  const paramMonth = searchParams.get("month") || "April";
+  const paramDest = searchParams.get("destination");
+
   const { saveCustomPlan } = useSavedTrips();
   const [step, setStep] = useState(1);
   const [copiedMsg, setCopiedMsg] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
+  const [showCompareAlt, setShowCompareAlt] = useState(false);
+  const [addDestSlug, setAddDestSlug] = useState("sonamarg");
+
+  const initialDests = useMemo(() => {
+    const base = ["srinagar", "gulmarg", "pahalgam"];
+    if (paramDest && DESTINATIONS.some((d) => d.slug === paramDest) && !base.includes(paramDest)) {
+      return [...base, paramDest];
+    }
+    return base;
+  }, [paramDest]);
 
   const [input, setInput] = useState<PlannerInput>({
-    travelMonth: MONTHS.includes(initialMonth) ? initialMonth : "April",
+    travelMonth: MONTHS.includes(paramMonth) ? paramMonth : "April",
     startDate: "",
     adults: 2,
     children: 0,
-    selectedDestinations: ["srinagar", "gulmarg", "pahalgam"],
+    selectedDestinations: initialDests,
     interests: ["Lakes & Houseboats", "Family Meadows"],
     accommodationTier: "Heritage Houseboat & 4-Star",
     transportType: "Private SUV (Innova / Crysta)",
@@ -91,6 +111,16 @@ export function SmartTripPlanner({ initialMonth = "April" }: { initialMonth?: st
   });
 
   const [plan, setPlan] = useState<GeneratedItinerary | null>(null);
+
+  const alternativePlan = useMemo(() => {
+    if (!plan) return null;
+    const altDays = Math.min(12, input.durationDays + 1);
+    return generateDeterministicItinerary({
+      ...input,
+      durationDays: altDays,
+      pace: "Relaxed",
+    });
+  }, [plan, input]);
 
   const toggleDest = (slug: string) => {
     setInput((prev) => ({
@@ -116,11 +146,44 @@ export function SmartTripPlanner({ initialMonth = "April" }: { initialMonth?: st
     setStep(8);
   };
 
+  const handleAddDestinationAndRebuild = () => {
+    if (!input.selectedDestinations.includes(addDestSlug)) {
+      const nextDests = [...input.selectedDestinations, addDestSlug];
+      const nextInput = { ...input, selectedDestinations: nextDests };
+      setInput(nextInput);
+      setPlan(generateDeterministicItinerary(nextInput));
+    }
+  };
+
+  const handleRemoveDestinationAndRebuild = (slug: string) => {
+    const nextDests = input.selectedDestinations.filter((s) => s !== slug);
+    const nextInput = { ...input, selectedDestinations: nextDests };
+    setInput(nextInput);
+    setPlan(generateDeterministicItinerary(nextInput));
+  };
+
   const updateDayTitle = (dayNum: number, newTitle: string) => {
     if (!plan) return;
     setPlan({
       ...plan,
       days: plan.days.map((d) => (d.day === dayNum ? { ...d, title: newTitle } : d)),
+    });
+  };
+
+  const moveActivity = (dayNum: number, actIdx: number, direction: -1 | 1) => {
+    if (!plan) return;
+    setPlan({
+      ...plan,
+      days: plan.days.map((d) => {
+        if (d.day !== dayNum) return d;
+        const target = actIdx + direction;
+        if (target < 0 || target >= d.activities.length) return d;
+        const nextActs = [...d.activities];
+        const tmp = nextActs[actIdx]!;
+        nextActs[actIdx] = nextActs[target]!;
+        nextActs[target] = tmp;
+        return { ...d, activities: nextActs };
+      }),
     });
   };
 
@@ -138,9 +201,13 @@ export function SmartTripPlanner({ initialMonth = "April" }: { initialMonth?: st
       setCopiedMsg(true);
       setTimeout(() => setCopiedMsg(false), 3000);
     } catch {
-      // Fallback ignored if clipboard blocked
+      // Clipboard blocked gracefully
     }
   };
+
+  const unselectedDests = DESTINATIONS.filter(
+    (d) => !input.selectedDestinations.includes(d.slug)
+  );
 
   return (
     <div className="rounded-2xl border border-hairline bg-snow-white shadow-sm overflow-hidden">
@@ -152,7 +219,7 @@ export function SmartTripPlanner({ initialMonth = "April" }: { initialMonth?: st
               Step {step} of 10 &bull; {STEP_LABELS[step - 1]}
             </p>
             <h2 className="text-xl sm:text-2xl font-serif mt-0.5">
-              Personalised Kashmir Trip Planner
+              Suggested Kashmir Trip Planner
             </h2>
           </div>
           <button
@@ -160,6 +227,7 @@ export function SmartTripPlanner({ initialMonth = "April" }: { initialMonth?: st
             onClick={() => {
               setStep(1);
               setPlan(null);
+              setShowCompareAlt(false);
             }}
             className="inline-flex items-center gap-1.5 rounded-full border border-snow-white/30 px-3 py-1.5 text-xs font-medium hover:bg-snow-white/10"
           >
@@ -168,7 +236,6 @@ export function SmartTripPlanner({ initialMonth = "April" }: { initialMonth?: st
           </button>
         </div>
 
-        {/* 10-step progress bar */}
         <div className="mt-4 grid grid-cols-10 gap-1.5" aria-label="Planner progress">
           {STEP_LABELS.map((label, idx) => {
             const num = idx + 1;
@@ -192,7 +259,7 @@ export function SmartTripPlanner({ initialMonth = "April" }: { initialMonth?: st
         </div>
       </div>
 
-      {/* Step Content Body */}
+      {/* Step Body */}
       <div className="p-5 sm:p-8 space-y-6">
         {step === 1 && (
           <div className="space-y-5">
@@ -201,7 +268,7 @@ export function SmartTripPlanner({ initialMonth = "April" }: { initialMonth?: st
                 Step 1: Travel Month, Dates &amp; Trip Length
               </h3>
               <p className="text-sm text-muted-slate mt-1">
-                Our planner adjusts mountain passes (such as Gurez / Razdan Pass and winter Tangmarg rules) based on your travel month.
+                Our local planner accounts for seasonal mountain pass rules and Srinagar arrival timing.
               </p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -219,7 +286,7 @@ export function SmartTripPlanner({ initialMonth = "April" }: { initialMonth?: st
               </label>
 
               <label className="block">
-                <span className="block text-xs font-semibold text-ink-slate mb-1.5">Exact Arrival Date (Optional)</span>
+                <span className="block text-xs font-semibold text-ink-slate mb-1.5">Arrival Date (Optional)</span>
                 <input
                   type="date"
                   value={input.startDate}
@@ -266,7 +333,7 @@ export function SmartTripPlanner({ initialMonth = "April" }: { initialMonth?: st
                 Step 2: Number of Adults &amp; Children
               </h3>
               <p className="text-sm text-muted-slate mt-1">
-                Travelling with children automatically shifts our pacing engine toward lighter arrival days and fewer hotel check-outs.
+                Family groups with children receive gentler arrival transitions and minimal hotel changes.
               </p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 max-w-lg">
@@ -332,7 +399,7 @@ export function SmartTripPlanner({ initialMonth = "April" }: { initialMonth?: st
                 Step 3: Choose Kashmir Destinations
               </h3>
               <p className="text-sm text-muted-slate mt-1">
-                Select the valleys, lakes, and gardens you would like to include. Adjacent stops (such as Pahalgam, Aru &amp; Betaab) are grouped logically.
+                Select valleys, lakes, and gardens. Geographic neighbours are clustered logically to reduce unnecessary road hours.
               </p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -381,7 +448,7 @@ export function SmartTripPlanner({ initialMonth = "April" }: { initialMonth?: st
                 Step 4: Travel Interests &amp; Daily Pacing
               </h3>
               <p className="text-sm text-muted-slate mt-1">
-                Tell us what kind of Kashmir moments matter most and how relaxed you want each day.
+                Pick what matters most to your group and how relaxed each day should feel.
               </p>
             </div>
             <div className="flex flex-wrap gap-2.5">
@@ -434,10 +501,10 @@ export function SmartTripPlanner({ initialMonth = "April" }: { initialMonth?: st
           <div className="space-y-5">
             <div>
               <h3 className="text-2xl font-serif text-ink-slate">
-                Step 5: Accommodation Preferences
+                Step 5: Hotel Category Preferences
               </h3>
               <p className="text-sm text-muted-slate mt-1">
-                Choose your preferred stay style; our Srinagar desk confirms exact heated rooms and houseboats on your quote.
+                Select your preferred comfort tier; our Srinagar team confirms exact rooms on your quote.
               </p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -466,7 +533,7 @@ export function SmartTripPlanner({ initialMonth = "April" }: { initialMonth?: st
                 Step 6: Transportation Requirements
               </h3>
               <p className="text-sm text-muted-slate mt-1">
-                Private chauffeur-driven mountain vehicles sized to your group and luggage.
+                Private chauffeur-driven vehicles calibrated to group size and mountain roads.
               </p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -495,7 +562,7 @@ export function SmartTripPlanner({ initialMonth = "April" }: { initialMonth?: st
                 Step 7: Optional Budget Guidance
               </h3>
               <p className="text-sm text-muted-slate mt-1">
-                We never invent automated dynamic prices. Share an optional budget comfort note so Ruhaan &amp; Ashiq can tailor hotel tiers accurately.
+                We never fabricate online prices. Share an optional budget comfort note so Mr. Ashiq Hussain &amp; Mr. Ruhaan Nazir Bhat can prepare an accurate quotation.
               </p>
             </div>
             <label className="block max-w-md">
@@ -518,7 +585,9 @@ export function SmartTripPlanner({ initialMonth = "April" }: { initialMonth?: st
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-hairline pb-4">
               <div>
                 <p className="text-xs uppercase tracking-wider font-semibold text-chinar-green">
-                  {step === 8 ? "Step 8: Realistic Kashmir Route Generated" : "Step 9: Review, Edit Titles, Save or Download"}
+                  {step === 8
+                    ? "Step 8: Suggested Itinerary Generated (Subject to Confirmation)"
+                    : "Step 9: Edit Days, Add/Remove Destinations & Compare"}
                 </p>
                 <h3 className="text-2xl sm:text-3xl font-serif text-ink-slate mt-0.5">
                   {plan.title}
@@ -528,6 +597,14 @@ export function SmartTripPlanner({ initialMonth = "April" }: { initialMonth?: st
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowCompareAlt((prev) => !prev)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-warm-ivory px-3.5 py-2 text-xs font-semibold text-ink-slate hover:border-kashmir-blue"
+                >
+                  <Scale className="h-3.5 w-3.5 text-chinar-green" />
+                  <span>{showCompareAlt ? "Hide Alternative" : "Compare +1 Day Alternative"}</span>
+                </button>
                 <button
                   type="button"
                   onClick={handleSave}
@@ -542,7 +619,7 @@ export function SmartTripPlanner({ initialMonth = "April" }: { initialMonth?: st
                   className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-warm-ivory px-3.5 py-2 text-xs font-semibold text-ink-slate hover:border-kashmir-blue"
                 >
                   <Share2 className="h-3.5 w-3.5 text-kashmir-blue" />
-                  <span>{copiedMsg ? "Copied!" : "Copy Summary"}</span>
+                  <span>{copiedMsg ? "Copied!" : "Share / Copy"}</span>
                 </button>
                 <button
                   type="button"
@@ -554,6 +631,82 @@ export function SmartTripPlanner({ initialMonth = "April" }: { initialMonth?: st
                 </button>
               </div>
             </div>
+
+            {/* Add / Remove Destinations Editor Bar in Step 9 */}
+            {step === 9 && (
+              <div className="rounded-xl border border-hairline bg-warm-ivory/70 p-4 space-y-3">
+                <p className="text-xs font-semibold uppercase tracking-wider text-ink-slate">
+                  Adjust Destinations in This Suggested Itinerary
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {input.selectedDestinations.map((slug) => {
+                    const dest = DESTINATIONS.find((d) => d.slug === slug);
+                    return (
+                      <span
+                        key={slug}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-snow-white border border-hairline px-3 py-1 text-xs font-medium text-ink-slate"
+                      >
+                        <span>{dest?.name || slug}</span>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveDestinationAndRebuild(slug)}
+                          aria-label={`Remove ${dest?.name || slug}`}
+                          className="text-muted-slate hover:text-logo-crimson"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
+                      </span>
+                    );
+                  })}
+                </div>
+                {unselectedDests.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <select
+                      value={addDestSlug}
+                      onChange={(e) => setAddDestSlug(e.target.value)}
+                      aria-label="Choose destination to add"
+                      className="rounded-lg border border-hairline bg-snow-white px-3 py-1.5 text-xs"
+                    >
+                      {unselectedDests.map((d) => (
+                        <option key={d.slug} value={d.slug}>{d.name}</option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={handleAddDestinationAndRebuild}
+                      className="inline-flex items-center gap-1 rounded-full bg-royal-navy px-3.5 py-1.5 text-xs font-semibold text-snow-white"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      <span>Add Destination &amp; Refresh</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Side-by-Side Alternative Comparison */}
+            {showCompareAlt && alternativePlan && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 rounded-xl border border-chinar-green/40 bg-chinar-green/5 p-4 text-xs sm:text-sm">
+                <div className="space-y-1.5">
+                  <p className="font-semibold text-royal-navy">Current Plan ({plan.durationDays}D / {plan.durationNights}N)</p>
+                  <p className="text-muted-slate">Bases: {plan.hotelBasesCount} | Pace: {input.pace}</p>
+                  <ul className="space-y-1 text-xs text-ink-slate">
+                    {plan.days.map((d) => (
+                      <li key={d.day}>Day {d.day}: {d.title}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="space-y-1.5">
+                  <p className="font-semibold text-chinar-green">Relaxed +1 Day Alternative ({alternativePlan.durationDays}D / {alternativePlan.durationNights}N)</p>
+                  <p className="text-muted-slate">Bases: {alternativePlan.hotelBasesCount} | Extra Valley Buffer</p>
+                  <ul className="space-y-1 text-xs text-ink-slate">
+                    {alternativePlan.days.map((d) => (
+                      <li key={d.day}>Day {d.day}: {d.title}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            )}
 
             {plan.excludedDueToSeason.length > 0 && (
               <div className="rounded-xl border border-logo-crimson/35 bg-logo-crimson/10 p-4 text-sm text-ink-slate space-y-1">
@@ -591,11 +744,35 @@ export function SmartTripPlanner({ initialMonth = "April" }: { initialMonth?: st
                     <h4 className="font-serif text-xl text-ink-slate">{day.title}</h4>
                   )}
 
-                  <ul className="space-y-1 text-sm text-muted-slate">
-                    {day.activities.map((a) => (
-                      <li key={a} className="flex items-start gap-2">
-                        <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-chinar-green shrink-0" />
-                        <span>{a}</span>
+                  <ul className="space-y-1.5 text-sm text-muted-slate">
+                    {day.activities.map((a, idx) => (
+                      <li key={`${day.day}-${a}`} className="flex items-start justify-between gap-2">
+                        <span className="flex items-start gap-2">
+                          <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-chinar-green shrink-0" />
+                          <span>{a}</span>
+                        </span>
+                        {step === 9 && day.activities.length > 1 && (
+                          <span className="inline-flex items-center gap-1 shrink-0">
+                            <button
+                              type="button"
+                              aria-label={`Move activity up on Day ${day.day}`}
+                              onClick={() => moveActivity(day.day, idx, -1)}
+                              disabled={idx === 0}
+                              className="p-1 rounded border border-hairline bg-snow-white disabled:opacity-30"
+                            >
+                              <ArrowUp className="h-3 w-3" />
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={`Move activity down on Day ${day.day}`}
+                              onClick={() => moveActivity(day.day, idx, 1)}
+                              disabled={idx === day.activities.length - 1}
+                              className="p-1 rounded border border-hairline bg-snow-white disabled:opacity-30"
+                            >
+                              <ArrowDown className="h-3 w-3" />
+                            </button>
+                          </span>
+                        )}
                       </li>
                     ))}
                   </ul>
@@ -612,7 +789,7 @@ export function SmartTripPlanner({ initialMonth = "April" }: { initialMonth?: st
 
             <div className="rounded-xl bg-warm-ivory p-4 border border-hairline space-y-1.5 text-xs text-ink-slate">
               <p className="font-semibold uppercase tracking-wider text-muted-slate">
-                Verified Operational Notes
+                Verified Operational Notes (Suggested Itinerary)
               </p>
               {plan.operationalNotes.map((note) => (
                 <p key={note}>&bull; {note}</p>
@@ -625,20 +802,19 @@ export function SmartTripPlanner({ initialMonth = "April" }: { initialMonth?: st
           <div className="space-y-5">
             <div>
               <p className="text-xs uppercase tracking-wider font-semibold text-chinar-green">
-                Step 10: Request Official Quotation
+                Step 10: Request Official Quotation via WhatsApp or Phone
               </p>
               <h3 className="text-2xl font-serif text-ink-slate mt-0.5">
                 Send This Itinerary to Our Srinagar Team
               </h3>
               <p className="text-sm text-muted-slate mt-1">
-                Your generated route and preferences are pre-attached below. Request a personalised quote with exact hotel options and cab allocation.
+                Review your itinerary details below, generate your formatted WhatsApp message, or call our Srinagar office directly.
               </p>
             </div>
             <EnquiryForm
               defaultPackage={plan.title}
               defaultDestinations={plan.routeSummary.join(", ")}
               defaultSpecialRequirements={`${input.travelMonth} | ${input.adults} Adults, ${input.children} Children | ${input.accommodationTier} | ${input.transportType}${input.budgetNote ? ` | Budget note: ${input.budgetNote}` : ""}`}
-              sourcePage="smart-trip-planner"
             />
           </div>
         )}
@@ -674,7 +850,7 @@ export function SmartTripPlanner({ initialMonth = "April" }: { initialMonth?: st
                 className="inline-flex items-center gap-2 rounded-full bg-logo-crimson px-6 py-2.5 text-sm font-semibold text-snow-white hover:bg-logo-crimson-dark"
               >
                 <Compass className="h-4 w-4" />
-                <span>Generate Realistic Itinerary</span>
+                <span>Generate Suggested Itinerary</span>
               </button>
             )}
 
@@ -685,14 +861,14 @@ export function SmartTripPlanner({ initialMonth = "April" }: { initialMonth?: st
                   onClick={() => setStep(9)}
                   className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-warm-ivory px-5 py-2.5 text-sm font-medium text-ink-slate hover:border-kashmir-blue"
                 >
-                  <span>Review &amp; Edit Titles</span>
+                  <span>Edit &amp; Compare</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setStep(10)}
                   className="inline-flex items-center gap-1.5 rounded-full bg-royal-navy px-6 py-2.5 text-sm font-semibold text-snow-white hover:bg-kashmir-blue"
                 >
-                  <span>Request Official Quote</span>
+                  <span>Prepare WhatsApp Quote</span>
                   <ChevronRight className="h-4 w-4" />
                 </button>
               </>
@@ -704,7 +880,7 @@ export function SmartTripPlanner({ initialMonth = "April" }: { initialMonth?: st
                 onClick={() => setStep(10)}
                 className="inline-flex items-center gap-1.5 rounded-full bg-royal-navy px-6 py-2.5 text-sm font-semibold text-snow-white hover:bg-kashmir-blue"
               >
-                <span>Proceed to Quotation Request</span>
+                <span>Proceed to WhatsApp Quote</span>
                 <ChevronRight className="h-4 w-4" />
               </button>
             )}

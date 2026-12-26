@@ -7,7 +7,6 @@ import { MapPin, Navigation, Compass } from "lucide-react";
 import type { Destination } from "@/types";
 import { DESTINATIONS } from "@/data/destinations";
 import { BUSINESS_INFO } from "@/data/business";
-import "maplibre-gl/dist/maplibre-gl.css";
 
 interface KashmirInteractiveMapProps {
   highlightedSlugs?: string[];
@@ -36,6 +35,7 @@ export function KashmirInteractiveMap({
 }: KashmirInteractiveMapProps) {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const [selectedSlug, setSelectedSlug] = useState(initialSelectedSlug);
+  const [shouldLoadMap, setShouldLoadMap] = useState(false);
   const [mapFailed, setMapFailed] = useState(false);
 
   const visibleDestinations: Destination[] =
@@ -49,15 +49,37 @@ export function KashmirInteractiveMap({
     visibleDestinations[0] ??
     DESTINATIONS[0]!;
 
+  // Lazy-load MapLibre GL JS only when user scrolls near the map container
+  useEffect(() => {
+    const el = mapContainerRef.current;
+    if (!el || shouldLoadMap) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setShouldLoadMap(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldLoadMap(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "250px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [shouldLoadMap]);
+
   useEffect(() => {
     const container = mapContainerRef.current;
-    if (!container) return;
+    if (!container || !shouldLoadMap) return;
 
     let mapInstance: import("maplibre-gl").Map | null = null;
     let isCancelled = false;
 
     async function initMap() {
       try {
+        await import("maplibre-gl/dist/maplibre-gl.css");
         const maplibregl = (await import("maplibre-gl")).default;
         if (isCancelled || !container) return;
 
@@ -99,7 +121,6 @@ export function KashmirInteractiveMap({
           "top-right"
         );
 
-        // Fit bounds cleanly around all displayed markers so none hug edges
         if (visibleDestinations.length > 1) {
           const bounds = new maplibregl.LngLatBounds();
           visibleDestinations.forEach((d) =>
@@ -108,7 +129,6 @@ export function KashmirInteractiveMap({
           mapInstance.fitBounds(bounds, { padding: 56, maxZoom: 10.5, duration: 0 });
         }
 
-        // Office marker at verified Humhama coordinates
         const officeEl = document.createElement("button");
         officeEl.type = "button";
         officeEl.className =
@@ -133,11 +153,14 @@ export function KashmirInteractiveMap({
           btn.title = dest.name;
           if (showLabel) {
             btn.className =
-              "px-2.5 py-1 rounded-full bg-royal-navy text-white text-[11px] font-semibold border border-white shadow hover:bg-kashmir-blue transition-colors cursor-pointer whitespace-nowrap";
+              "px-2.5 py-1.5 min-h-[26px] rounded-full bg-royal-navy text-white text-[11px] font-semibold border border-white shadow hover:bg-kashmir-blue transition-colors cursor-pointer whitespace-nowrap";
             btn.textContent = dest.name;
           } else {
             btn.className =
-              "h-3.5 w-3.5 rounded-full bg-chinar-green border-2 border-white shadow hover:scale-125 transition-transform cursor-pointer";
+              "h-6 w-6 rounded-full flex items-center justify-center cursor-pointer";
+            const dot = document.createElement("span");
+            dot.className = "h-3 w-3 rounded-full bg-chinar-green border-2 border-white shadow block";
+            btn.appendChild(dot);
           }
           btn.addEventListener("click", () => {
             setSelectedSlug(dest.slug);
@@ -191,12 +214,18 @@ export function KashmirInteractiveMap({
       isCancelled = true;
       mapInstance?.remove();
     };
-  }, [highlightedSlugs, initialSelectedSlug, showRouteLine, visibleDestinations]);
+  }, [shouldLoadMap, highlightedSlugs, initialSelectedSlug, showRouteLine, visibleDestinations]);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
       <div className="lg:col-span-8 relative rounded-2xl border border-hairline overflow-hidden bg-warm-ivory">
         <div ref={mapContainerRef} className={`w-full ${heightClass}`} />
+        {!shouldLoadMap && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-warm-ivory text-xs text-muted-slate">
+            <MapPin className="h-6 w-6 text-kashmir-blue mb-1.5" aria-hidden="true" />
+            <span>Loading interactive Kashmir route map...</span>
+          </div>
+        )}
         {mapFailed && (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-warm-ivory p-6 text-center">
             <MapPin className="h-8 w-8 text-kashmir-blue mb-2" />

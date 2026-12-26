@@ -36,16 +36,18 @@ export const BUSINESS_INFO = {
       "https://www.google.com/maps/dir/?api=1&destination=34.032953,74.741196",
   },
   /**
-   * Only enabled when an official WhatsApp Business number is confirmed via env/CRM.
+   * Centrally configurable WhatsApp Business number (digits with country code, e.g. "919797525630").
+   * Set NEXT_PUBLIC_WHATSAPP_NUMBER or edit this fallback once WhatsApp ownership is confirmed.
    */
-  confirmedWhatsAppNumber:
-    process.env.NEXT_PUBLIC_CONFIRMED_WHATSAPP_NUMBER?.replace(/[^0-9]/g, "") ||
-    "",
-  /**
-   * Only populated when an official business email is verified via env/CRM.
-   */
-  verifiedEmail: process.env.NEXT_PUBLIC_VERIFIED_BUSINESS_EMAIL || "",
+  whatsapp: {
+    number:
+      process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.replace(/[^0-9]/g, "") || "",
+    get isConfigured(): boolean {
+      return this.number.length >= 10;
+    },
+  },
   priceDisclaimer: "Request a personalised quote",
+  lastUpdated: "2026-12-26",
 } as const;
 
 export const SITE_URL = (
@@ -53,7 +55,7 @@ export const SITE_URL = (
 ).replace(/\/$/, "");
 
 export function buildWhatsAppLink(message: string): string | null {
-  const num = BUSINESS_INFO.confirmedWhatsAppNumber;
-  if (!num) return null;
+  const num = BUSINESS_INFO.whatsapp.number;
+  if (!num || num.length < 10) return null;
   return `https://wa.me/${num}?text=${encodeURIComponent(message)}`;
 }

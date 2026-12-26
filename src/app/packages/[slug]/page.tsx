@@ -4,13 +4,15 @@ import Image from "next/image";
 import { Check, Info, X } from "lucide-react";
 import { TOUR_PACKAGES } from "@/data/packages";
 import { BUSINESS_INFO } from "@/data/business";
+import { PACKAGE_GENERAL_FAQS } from "@/data/faqs";
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { PackageActionBar } from "@/components/packages/PackageActionBar";
 import { PackageCard } from "@/components/packages/PackageCard";
 import { KashmirInteractiveMap } from "@/components/map/KashmirInteractiveMap";
+import { FaqAccordion } from "@/components/home/FaqAccordion";
 import { EnquiryForm } from "@/components/enquiry/EnquiryForm";
-import { buildPackageSchema } from "@/lib/seo";
+import { buildFaqSchema, buildPackageSchema, buildWebPageSchema } from "@/data/seo";
 
 export async function generateStaticParams() {
   return TOUR_PACKAGES.map((pkg) => ({ slug: pkg.slug }));
@@ -50,6 +52,14 @@ export default async function PackageDetailPage({
   return (
     <>
       <JsonLd data={buildPackageSchema(pkg)} />
+      <JsonLd
+        data={buildWebPageSchema({
+          title: `${pkg.title} (${pkg.days}D/${pkg.nights}N) | Yaari Holidays`,
+          description: pkg.overview,
+          path: `/packages/${pkg.slug}`,
+        })}
+      />
+      <JsonLd data={buildFaqSchema(PACKAGE_GENERAL_FAQS)} />
 
       <div className="editorial-container py-10 sm:py-14 space-y-10">
         <Breadcrumbs
@@ -86,7 +96,8 @@ export default async function PackageDetailPage({
               alt={pkg.galleryImages[0]?.alt || pkg.title}
               fill
               priority
-              sizes="(max-width: 768px) 100vw, 66vw"
+              fetchPriority="high"
+              sizes="(max-width: 768px) 480px, 66vw"
               className="object-cover"
             />
           </div>
@@ -284,6 +295,14 @@ export default async function PackageDetailPage({
               <PackageCard key={p.slug} pkg={p} />
             ))}
           </div>
+        </section>
+
+        {/* Package FAQs */}
+        <section className="space-y-4 pt-6 border-t border-hairline max-w-4xl">
+          <h2 className="text-2xl sm:text-3xl font-serif text-ink-slate">
+            Package Customisation &amp; Booking FAQs
+          </h2>
+          <FaqAccordion faqs={PACKAGE_GENERAL_FAQS} />
         </section>
       </div>
     </>

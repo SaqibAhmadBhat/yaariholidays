@@ -14,9 +14,9 @@ export default defineConfig({
     },
   },
   webServer: {
-    command: "ENABLE_LOCAL_DEV_STORE=true npx next start -p 3099 -H 127.0.0.1",
+    command: "PORT=3099 node scripts/serve-static.mjs",
     url: "http://127.0.0.1:3099",
     reuseExistingServer: !process.env.CI,
-    timeout: 60_000,
+    timeout: 30_000,
   },
 });

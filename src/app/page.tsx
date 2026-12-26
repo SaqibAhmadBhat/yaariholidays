@@ -22,35 +22,8 @@ import { DESTINATIONS } from "@/data/destinations";
 import { TRAVEL_SERVICES } from "@/data/services";
 import { JOURNAL_ARTICLES } from "@/data/articles";
 import { BUSINESS_INFO } from "@/data/business";
-import { buildFaqSchema } from "@/lib/seo";
-
-const HOME_FAQS = [
-  {
-    question: "Why do Yaari Holidays packages say 'Request a personalised quote' instead of fixed prices?",
-    answer:
-      "Kashmir hotel tariffs, houseboat heating requirements, vehicle sizing, and seasonal demand vary markedly between spring tulips, summer peaks, autumn, and winter snow months. Rather than displaying misleading starting prices, our Srinagar team prepares a transparent, itemised quote tailored to your exact travel dates and room preferences.",
-  },
-  {
-    question: "Are outside cabs allowed into Aru Valley, Betaab Valley, or snowy Gulmarg climbs?",
-    answer:
-      "No. Under local Kashmir transport union rules, Srinagar cabs drop guests at Pahalgam town, and local Pahalgam Union taxis handle Aru, Betaab, and Chandanwari at fixed stand rates. Similarly, during heavy Gulmarg winter snow, traffic police require 4x4 snow-chained cabs from Tangmarg.",
-  },
-  {
-    question: "How do I book Gulmarg Gondola tickets safely?",
-    answer:
-      "Book directly on the official Jammu & Kashmir Cable Car Corporation portal (jammukashmircablecar.com). Phase 2 tickets require your Phase 1 Transaction ID for the same date, and the ropeway closes every 2nd and 4th Monday for scheduled maintenance.",
-  },
-  {
-    question: "Do prepaid SIM cards from outside Jammu & Kashmir work in Srinagar?",
-    answer:
-      "No. Out-of-state prepaid mobile connections do not latch onto regional networks in Jammu & Kashmir. Bring an active postpaid mobile number for seamless calls, UPI, and maps throughout your stay.",
-  },
-  {
-    question: "Where is the Yaari Holidays office located?",
-    answer:
-      "Our office is located near Srinagar International Airport in Humhama, Srinagar, Jammu and Kashmir – 190021, allowing quick personal coordination upon arrival and throughout your journey.",
-  },
-];
+import { HOME_FAQS } from "@/data/faqs";
+import { buildFaqSchema, buildWebPageSchema } from "@/data/seo";
 
 const FEATURED_DEST_SLUGS = [
   "srinagar",
@@ -72,6 +45,14 @@ export default function HomePage() {
 
   return (
     <>
+      <JsonLd
+        data={buildWebPageSchema({
+          title: "Yaari Holidays | Kashmir, Your Way.",
+          description:
+            "Plan a tailored Kashmir holiday with Yaari Holidays in Humhama, Srinagar.",
+          path: "/",
+        })}
+      />
       <JsonLd data={buildFaqSchema(HOME_FAQS)} />
 
       {/* B. Cinematic Hero */}

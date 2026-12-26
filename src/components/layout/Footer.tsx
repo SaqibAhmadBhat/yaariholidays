@@ -2,10 +2,11 @@ import Link from "next/link";
 import Image from "next/image";
 import { MapPin, Phone, Navigation } from "lucide-react";
 import { BUSINESS_INFO } from "@/data/business";
+import { FOOTER_LEGAL_LINKS } from "@/data/navigation";
 
 export function Footer() {
   return (
-    <footer className="border-t border-hairline bg-deep-navy text-snow-white">
+    <footer className="border-t border-hairline bg-deep-navy text-snow-white pb-16 md:pb-0">
       <div className="editorial-container py-14 lg:py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
           {/* Brand Column */}
@@ -34,7 +35,7 @@ export function Footer() {
                   href={BUSINESS_INFO.maps.directionsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-snow-white/25 px-3.5 py-1.5 text-xs font-medium text-snow-white hover:bg-snow-white/10 transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-snow-white/25 px-3.5 py-2 text-xs font-medium text-snow-white hover:bg-snow-white/10 transition-colors"
                 >
                   <Navigation className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Google Maps Directions</span>
@@ -43,7 +44,7 @@ export function Footer() {
                   href={BUSINESS_INFO.maps.shortUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-snow-white/25 px-3.5 py-1.5 text-xs font-medium text-snow-white hover:bg-snow-white/10 transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-snow-white/25 px-3.5 py-2 text-xs font-medium text-snow-white hover:bg-snow-white/10 transition-colors"
                 >
                   <span>View Office Pin</span>
                 </a>
@@ -73,13 +74,13 @@ export function Footer() {
               Packages &amp; Services
             </h2>
             <ul className="space-y-2 text-sm text-warm-ivory/90">
-              <li><Link href="/packages" className="hover:text-snow-white hover:underline">All Kashmir Packages</Link></li>
+              <li><Link href="/packages" className="hover:text-snow-white hover:underline">Kashmir Tour Packages</Link></li>
               <li><Link href="/packages?category=Family" className="hover:text-snow-white hover:underline">Family Holidays</Link></li>
               <li><Link href="/packages?category=Honeymoon" className="hover:text-snow-white hover:underline">Honeymoon Packages</Link></li>
               <li><Link href="/packages?category=Winter" className="hover:text-snow-white hover:underline">Winter Snow Packages</Link></li>
-              <li><Link href="/plan-my-trip" className="hover:text-snow-white hover:underline">Smart Trip Planner</Link></li>
-              <li><Link href="/services" className="hover:text-snow-white hover:underline">Cabs, Hotels &amp; Houseboats</Link></li>
-              <li><Link href="/journal" className="hover:text-snow-white hover:underline">Kashmir Travel Guide</Link></li>
+              <li><Link href="/plan-my-trip" className="hover:text-snow-white hover:underline">Plan My Trip</Link></li>
+              <li><Link href="/services" className="hover:text-snow-white hover:underline">Services</Link></li>
+              <li><Link href="/journal" className="hover:text-snow-white hover:underline">Travel Guide</Link></li>
             </ul>
           </div>
 
@@ -92,7 +93,7 @@ export function Footer() {
               <div>
                 <p className="text-xs text-warm-ivory/70">{BUSINESS_INFO.founder.role}</p>
                 <p className="font-medium text-snow-white">{BUSINESS_INFO.founder.name}</p>
-                <a href={BUSINESS_INFO.founder.telHref} className="inline-flex items-center gap-1.5 text-warm-ivory hover:text-snow-white">
+                <a href={BUSINESS_INFO.founder.telHref} className="inline-flex items-center gap-1.5 py-1 text-warm-ivory hover:text-snow-white">
                   <Phone className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{BUSINESS_INFO.founder.phone}</span>
                 </a>
@@ -111,7 +112,7 @@ export function Footer() {
               </div>
               <div>
                 <p className="text-xs text-warm-ivory/70">Office Landline</p>
-                <a href={BUSINESS_INFO.landline.telHref} className="inline-flex items-center gap-1.5 hover:text-snow-white">
+                <a href={BUSINESS_INFO.landline.telHref} className="inline-flex items-center gap-1.5 py-1 hover:text-snow-white">
                   <Phone className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{BUSINESS_INFO.landline.display}</span>
                 </a>
@@ -124,12 +125,11 @@ export function Footer() {
         <div className="mt-12 pt-6 border-t border-snow-white/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-warm-ivory/75">
           <p>&copy; {new Date().getFullYear()} {BUSINESS_INFO.name}. All rights reserved. Humhama, Srinagar, Jammu &amp; Kashmir.</p>
           <div className="flex flex-wrap items-center gap-5">
-            <Link href="/about" className="hover:text-snow-white">About Us</Link>
-            <Link href="/contact" className="hover:text-snow-white">Contact</Link>
-            <Link href="/privacy" className="hover:text-snow-white">Privacy Policy</Link>
-            <Link href="/terms" className="hover:text-snow-white">Terms &amp; Conditions</Link>
-            <Link href="/cancellation-refund" className="hover:text-snow-white">Cancellation &amp; Refund</Link>
-            <Link href="/admin/login" className="hover:text-snow-white">Staff Portal</Link>
+            {FOOTER_LEGAL_LINKS.map((l) => (
+              <Link key={l.href} href={l.href} className="hover:text-snow-white">
+                {l.label}
+              </Link>
+            ))}
           </div>
         </div>
       </div>

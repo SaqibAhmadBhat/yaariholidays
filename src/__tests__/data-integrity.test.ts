@@ -4,15 +4,19 @@ import path from "path";
 import { DESTINATIONS } from "@/data/destinations";
 import { TOUR_PACKAGES, PACKAGE_CATEGORIES } from "@/data/packages";
 import { JOURNAL_ARTICLES } from "@/data/articles";
+import { TRAVEL_SERVICES } from "@/data/services";
+import { KASHMIR_EXPERIENCES } from "@/data/experiences";
+import { SEASONAL_GUIDE_DATA } from "@/data/seasonal-guide";
 import { BUSINESS_INFO } from "@/data/business";
 
-describe("Kashmir Content & Business Data Integrity", () => {
-  it("contains all 18 required Kashmir destinations with valid local images", () => {
+describe("Kashmir Static Content & Business Data Integrity", () => {
+  it("contains all 18 Kashmir destinations with verified local WebP images", () => {
     expect(DESTINATIONS.length).toBe(18);
     const slugs = new Set(DESTINATIONS.map((d) => d.slug));
     expect(slugs.size).toBe(18);
 
     for (const dest of DESTINATIONS) {
+      expect(dest.image.endsWith(".webp")).toBe(true);
       const fullPath = path.join(process.cwd(), "public", dest.image);
       expect(fs.existsSync(fullPath)).toBe(true);
       expect(dest.coordinates.lat).toBeGreaterThan(33);
@@ -33,16 +37,24 @@ describe("Kashmir Content & Business Data Integrity", () => {
     expect(BUSINESS_INFO.priceDisclaimer).toBe("Request a personalised quote");
   });
 
-  it("contains all 15 practical Kashmir travel journal articles", () => {
+  it("contains 15 travel journal articles, 12 services, 6 experiences, and 4 seasonal guides with WebP assets", () => {
     expect(JOURNAL_ARTICLES.length).toBe(15);
+    expect(TRAVEL_SERVICES.length).toBe(12);
+    expect(KASHMIR_EXPERIENCES.length).toBe(6);
+    expect(SEASONAL_GUIDE_DATA.length).toBe(4);
+
     for (const art of JOURNAL_ARTICLES) {
-      const fullPath = path.join(process.cwd(), "public", art.coverImage);
-      expect(fs.existsSync(fullPath)).toBe(true);
-      expect(art.sections.length).toBeGreaterThan(0);
+      expect(fs.existsSync(path.join(process.cwd(), "public", art.coverImage))).toBe(true);
+    }
+    for (const exp of KASHMIR_EXPERIENCES) {
+      expect(fs.existsSync(path.join(process.cwd(), "public", exp.image))).toBe(true);
+    }
+    for (const s of SEASONAL_GUIDE_DATA) {
+      expect(fs.existsSync(path.join(process.cwd(), "public", s.image))).toBe(true);
     }
   });
 
-  it("matches official verified business contacts and Humhama coordinates", () => {
+  it("matches official verified business contacts, Humhama coordinates, and displays zero email", () => {
     expect(BUSINESS_INFO.founder.name).toBe("Mr. Ashiq Hussain");
     expect(BUSINESS_INFO.founder.phone).toBe("+91 9797525630");
     expect(BUSINESS_INFO.salesManager.name).toBe("Mr. Ruhaan Nazir Bhat");
@@ -51,5 +63,6 @@ describe("Kashmir Content & Business Data Integrity", () => {
     expect(BUSINESS_INFO.landline.display).toBe("+91 1951 457824");
     expect(BUSINESS_INFO.maps.coordinates.lat).toBeCloseTo(34.032953, 5);
     expect(BUSINESS_INFO.maps.coordinates.lng).toBeCloseTo(74.741196, 5);
+    expect("verifiedEmail" in BUSINESS_INFO).toBe(false);
   });
 });

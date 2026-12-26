@@ -2,8 +2,9 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Bookmark, Check, Download, Scale, Share2 } from "lucide-react";
+import { Bookmark, Check, Download, MessageCircle, Phone, Scale, Share2 } from "lucide-react";
 import type { TourPackage } from "@/types";
+import { BUSINESS_INFO, buildWhatsAppLink } from "@/data/business";
 import { useSavedTrips } from "@/components/providers/SavedTripsProvider";
 import { downloadPackagePdf } from "@/lib/pdf";
 
@@ -14,6 +15,10 @@ export function PackageActionBar({ pkg }: { pkg: TourPackage }) {
 
   const isSaved = isHydrated && savedPackageSlugs.includes(pkg.slug);
   const isCompared = isHydrated && compareSlugs.includes(pkg.slug);
+
+  const waHref = buildWhatsAppLink(
+    `Hello Yaari Holidays, I would like to enquire about the ${pkg.title} (${pkg.days}D/${pkg.nights}N) package (${pkg.routeStops.join(" -> ")}). Please share a personalised quotation.`
+  );
 
   const handleShare = async () => {
     try {
@@ -68,7 +73,7 @@ export function PackageActionBar({ pkg }: { pkg: TourPackage }) {
         className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-warm-ivory px-4 py-2 text-xs font-semibold text-ink-slate hover:border-kashmir-blue"
       >
         <Download className="h-3.5 w-3.5 text-kashmir-blue" aria-hidden="true" />
-        <span>Download PDF Itinerary</span>
+        <span>Download PDF</span>
       </button>
 
       <Link
@@ -77,6 +82,26 @@ export function PackageActionBar({ pkg }: { pkg: TourPackage }) {
       >
         <span>Customise Itinerary</span>
       </Link>
+
+      {waHref ? (
+        <a
+          href={waHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 rounded-full bg-chinar-green px-4 py-2 text-xs font-semibold text-snow-white hover:bg-chinar-green/90"
+        >
+          <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>WhatsApp Quote</span>
+        </a>
+      ) : (
+        <a
+          href={BUSINESS_INFO.founder.telHref}
+          className="inline-flex items-center gap-1.5 rounded-full bg-royal-navy px-4 py-2 text-xs font-semibold text-snow-white hover:bg-kashmir-blue"
+        >
+          <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Call {BUSINESS_INFO.founder.phone}</span>
+        </a>
+      )}
     </div>
   );
 }

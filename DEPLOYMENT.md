@@ -1,27 +1,37 @@
-# Deployment Guide — Yaari Holidays
+# Deployment & Static Hosting Guide — Yaari Holidays
 
-## Hosting Eligibility Note (Vercel)
-The currently connected Vercel team (`saqib-ahmad-bhats-projects`) is on the **Hobby** plan. Vercel's Hobby plan is strictly for non-commercial personal projects and must not be used for a commercial travel agency website.
+## 1. Static Export Architecture (`output: "export"`)
+This website is **100% statically exported** into `/out` during `npm run build` with:
+- Zero server-side database connections
+- Zero email servers or SMTP credentials
+- Zero API routes or Node.js runtime requirements
 
-Do **not** deploy a commercial production storefront onto a Hobby team. Instead:
+Customer conversions occur directly via **Phone (`tel:`)**, **WhatsApp Enquiry Builder**, **Google Maps Directions**, and **Client-Side PDF Downloads**.
 
-### Option A: Commercial Vercel Pro Deployment (Recommended)
-1. Upgrade or select a **Vercel Pro** team inside the Vercel Dashboard (`https://vercel.com/dashboard`).
-2. Import the GitHub repository `https://github.com/SaqibAhmadBhat/yaariholidays` (production branch: `main`).
-3. Configure Environment Variables in **Project Settings -> Environment Variables**:
-   - `NEXT_PUBLIC_SITE_URL`
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `SUPABASE_SERVICE_ROLE_KEY`
-   - `RESEND_API_KEY`
-   - `RESEND_FROM_EMAIL`
-   - `ADMIN_NOTIFICATION_EMAIL`
-   - `NEXT_PUBLIC_CONFIRMED_WHATSAPP_NUMBER` (optional, only if confirmed)
-   - `NEXT_PUBLIC_GA4_MEASUREMENT_ID` (optional)
-4. Trigger deployment from `main` (Vercel builds automatically via Git integration).
-5. Attach the custom domain (e.g. `yaariholidays.in` / `www.yaariholidays.in`) and verify HTTPS + `/sitemap.xml` + `/robots.txt`.
+---
 
-### Option B: Post-Deployment Verification Checklist
-- Verify `GET /api/enquiries` and `POST /api/enquiries` against live Supabase & Resend.
-- Confirm `/admin/login` signs in an Owner user created in Supabase Auth + `staff_profiles`.
-- Submit `/sitemap.xml` inside Google Search Console and Bing Webmaster Tools.
+## 2. Free & Commercial-Permitting Static Hosting Options
+
+Because the website is a commercial travel agency storefront, choose hosting whose terms explicitly permit commercial business sites:
+
+### Option A: Cloudflare Pages (Recommended Free Commercial Static Host)
+- **Commercial Use:** Permitted on the Free plan.
+- **Setup:**
+  1. Connect GitHub repository `SaqibAhmadBhat/yaariholidays` (`main`).
+  2. Build command: `npm run build`
+  3. Build output directory: `out`
+  4. Security & cache headers in `public/_headers` apply automatically.
+  5. Optional environment variables: `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_WHATSAPP_NUMBER`, `NEXT_PUBLIC_GA4_MEASUREMENT_ID`.
+
+### Option B: GitHub Pages
+- **Commercial Use:** Standard static business showcase sites are widely hosted via GitHub Actions `actions/upload-pages-artifact` from `./out` (verify GitHub Terms for your exact usage).
+
+### Option C: AWS S3 + CloudFront / Azure Static Web Apps (Free Tier) / Vercel Pro
+- Upload the generated `./out` folder directly to any CDN-backed object store or deploy on **Vercel Pro** (note: Vercel **Hobby** is strictly non-commercial and should not be used for a commercial agency).
+
+---
+
+## 3. Pre-Launch Checklist
+1. Set `NEXT_PUBLIC_SITE_URL` to your verified domain.
+2. Confirm `NEXT_PUBLIC_WHATSAPP_NUMBER` once official WhatsApp Business ownership is verified.
+3. Submit `/sitemap.xml` to Google Search Console and Bing Webmaster Tools.
