@@ -5,6 +5,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { FloatingContactBar } from "@/components/layout/FloatingContactBar";
 import { SavedTripsProvider } from "@/components/providers/SavedTripsProvider";
+import { LanguageProvider } from "@/components/providers/LanguageProvider";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { buildTravelAgencySchema, buildWebSiteSchema, SEO_DEFAULTS } from "@/data/seo";
 import { BUSINESS_INFO, SITE_URL } from "@/data/business";
@@ -84,12 +85,14 @@ export default function RootLayout({
         <JsonLd data={buildTravelAgencySchema()} />
         <JsonLd data={buildWebSiteSchema()} />
         <SavedTripsProvider>
-          <Header />
-          <main id="main-content" className="flex-1">
-            {children}
-          </main>
-          <Footer />
-          <FloatingContactBar />
+          <LanguageProvider>
+            <Header />
+            <main id="main-content" className="flex-1">
+              {children}
+            </main>
+            <Footer />
+            <FloatingContactBar />
+          </LanguageProvider>
         </SavedTripsProvider>
       </body>
     </html>

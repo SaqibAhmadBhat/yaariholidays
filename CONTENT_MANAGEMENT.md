@@ -17,6 +17,8 @@ This website uses a static-first TypeScript content architecture inside `src/dat
 | `src/data/seasonal-guide.ts` | Four Seasons of Kashmir interactive homepage guide |
 | `src/data/itineraries.ts` | Seasonal pass closure rules and interest guidance used by the Smart Trip Planner |
 | `src/data/faqs.ts` | Homepage and Package FAQs (rendered visibly and mirrored in `FAQPage` JSON-LD) |
+| `src/data/rates.ts` | Indicative Kashmir market budget ranges, cab/coach categories, Jammu pickup/drop & union rules shown on `/packages` and `/services` |
+| `src/data/translations.ts` | 20-language UI switcher dictionary (12 Indian including RTL Urdu + 8 international including RTL Arabic) |
 | `src/data/seo.ts` | Canonical site URL defaults and all JSON-LD structured data builders |
 | `src/data/navigation.ts` | Primary navigation bar, mega-menu destination groups, and footer legal links |
 

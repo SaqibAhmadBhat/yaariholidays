@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Flower2, Sun, Leaf, Snowflake, ArrowRight, AlertCircle } from "lucide-react";
 import type { SeasonKey } from "@/types";
 import { SEASONAL_GUIDE_DATA } from "@/data/seasonal-guide";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 const SEASON_ICONS: Record<SeasonKey, React.ComponentType<{ className?: string }>> = {
   spring: Flower2,
@@ -15,6 +16,7 @@ const SEASON_ICONS: Record<SeasonKey, React.ComponentType<{ className?: string }
 };
 
 export function SeasonalGuide() {
+  const { t } = useLanguage();
   const [selected, setSelected] = useState<SeasonKey>("spring");
   const current =
     SEASONAL_GUIDE_DATA.find((s) => s.key === selected) ?? SEASONAL_GUIDE_DATA[0]!;
@@ -28,7 +30,7 @@ export function SeasonalGuide() {
               Interactive Seasonal Guide
             </p>
             <h2 className="text-3xl sm:text-4xl font-serif text-ink-slate mt-1">
-              Four Seasons of Kashmir
+              {t.sections.seasonalGuide}
             </h2>
             <p className="text-sm sm:text-base text-muted-slate mt-2">
               Plan around real road access, seasonal blooms, and local weather realities—not generic brochures.

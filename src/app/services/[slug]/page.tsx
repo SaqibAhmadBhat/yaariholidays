@@ -7,6 +7,7 @@ import { BUSINESS_INFO } from "@/data/business";
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { EnquiryForm } from "@/components/enquiry/EnquiryForm";
+import { IndicativeRatesSection } from "@/components/shared/IndicativeRatesSection";
 import { buildServiceSchema, buildWebPageSchema } from "@/data/seo";
 
 export async function generateStaticParams() {
@@ -131,6 +132,12 @@ export default async function ServiceDetailPage({
             />
           </div>
         </div>
+
+        {(svc.slug === "private-cabs" ||
+          svc.slug === "airport-transfers" ||
+          svc.slug === "group-and-corporate-tours") && (
+          <IndicativeRatesSection variant="transport" />
+        )}
       </div>
     </>
   );

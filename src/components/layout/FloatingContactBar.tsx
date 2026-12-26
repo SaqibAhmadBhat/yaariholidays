@@ -4,8 +4,10 @@ import React from "react";
 import Link from "next/link";
 import { Compass, MessageCircle, Phone } from "lucide-react";
 import { BUSINESS_INFO, buildWhatsAppLink } from "@/data/business";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 export function FloatingContactBar() {
+  const { t } = useLanguage();
   const quickWaLink = buildWhatsAppLink(
     "Hello Yaari Holidays, I would like to enquire about a Kashmir holiday itinerary."
   );
@@ -43,13 +45,13 @@ export function FloatingContactBar() {
         aria-label="Quick Contact Actions"
         className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-hairline bg-snow-white/95 backdrop-blur-md px-3 py-2 shadow-[0_-4px_16px_rgba(14,40,89,0.08)] no-print"
       >
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
           <a
             href={BUSINESS_INFO.founder.telHref}
-            className="inline-flex items-center justify-center gap-1.5 rounded-full border border-hairline bg-warm-ivory py-2.5 px-2 text-xs font-semibold text-ink-slate"
+            className="inline-flex items-center justify-center gap-1 rounded-full border border-hairline bg-warm-ivory py-2.5 px-1.5 sm:px-2 text-[11px] sm:text-xs font-semibold text-ink-slate whitespace-nowrap"
           >
             <Phone className="h-3.5 w-3.5 text-kashmir-blue shrink-0" aria-hidden="true" />
-            <span>Call Now</span>
+            <span>{t.sections.callNow}</span>
           </a>
 
           {quickWaLink ? (
@@ -57,7 +59,7 @@ export function FloatingContactBar() {
               href={quickWaLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 rounded-full bg-chinar-green py-2.5 px-2 text-xs font-semibold text-snow-white"
+              className="inline-flex items-center justify-center gap-1 rounded-full bg-chinar-green py-2.5 px-1.5 sm:px-2 text-[11px] sm:text-xs font-semibold text-snow-white whitespace-nowrap"
             >
               <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>WhatsApp</span>
@@ -65,19 +67,19 @@ export function FloatingContactBar() {
           ) : (
             <Link
               href="/contact#whatsapp-enquiry"
-              className="inline-flex items-center justify-center gap-1.5 rounded-full bg-chinar-green py-2.5 px-2 text-xs font-semibold text-snow-white"
+              className="inline-flex items-center justify-center gap-1 rounded-full bg-chinar-green py-2.5 px-1.5 sm:px-2 text-[11px] sm:text-xs font-semibold text-snow-white whitespace-nowrap"
             >
               <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Enquire</span>
+              <span>{t.sections.enquireNow}</span>
             </Link>
           )}
 
           <Link
             href="/plan-my-trip"
-            className="inline-flex items-center justify-center gap-1.5 rounded-full bg-royal-navy py-2.5 px-2 text-xs font-semibold text-snow-white"
+            className="inline-flex items-center justify-center gap-1 rounded-full bg-royal-navy py-2.5 px-1.5 sm:px-2 text-[11px] sm:text-xs font-semibold text-snow-white whitespace-nowrap"
           >
             <Compass className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>Plan Trip</span>
+            <span>{t.nav.planMyTrip}</span>
           </Link>
         </div>
       </div>

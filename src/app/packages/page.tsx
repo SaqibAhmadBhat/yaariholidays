@@ -1,25 +1,47 @@
 "use client";
 
-import React, { Suspense, useMemo, useState } from "react";
+import React, { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Scale, Search, SlidersHorizontal, X } from "lucide-react";
 import { PACKAGE_CATEGORIES, TOUR_PACKAGES } from "@/data/packages";
 import { PackageCard } from "@/components/packages/PackageCard";
+import { IndicativeRatesSection } from "@/components/shared/IndicativeRatesSection";
 import { useSavedTrips } from "@/components/providers/SavedTripsProvider";
 import { inferSeasonFromMonth } from "@/lib/planner";
 
-function PackagesCatalogInner() {
+function PackageSearchParamsSync({
+  onSync,
+}: {
+  onSync: (params: { category: string; q: string; month: string }) => void;
+}) {
   const searchParams = useSearchParams();
-  const initialCategory = searchParams.get("category") || "All";
-  const initialQuery = searchParams.get("q") || "";
-  const initialMonth = searchParams.get("month") || "";
+  const cat = searchParams.get("category") || "All";
+  const q = searchParams.get("q") || "";
+  const month = searchParams.get("month") || "";
 
-  const [selectedCategory, setSelectedCategory] = useState(initialCategory);
+  useEffect(() => {
+    onSync({ category: cat, q, month });
+  }, [cat, q, month, onSync]);
+
+  return null;
+}
+
+export default function PackagesPage() {
+  const [selectedCategory, setSelectedCategory] = useState("All");
   const [durationFilter, setDurationFilter] = useState("all");
   const [difficultyFilter, setDifficultyFilter] = useState("all");
-  const [searchQuery, setSearchQuery] = useState(initialQuery);
-  const [selectedMonth, setSelectedMonth] = useState(initialMonth);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedMonth, setSelectedMonth] = useState("");
+
+  const handleSyncParams = React.useCallback(
+    ({ category, q, month }: { category: string; q: string; month: string }) => {
+      setSelectedCategory(category);
+      setSearchQuery(q);
+      setSelectedMonth(month);
+    },
+    []
+  );
 
   const { compareSlugs, clearCompare, isHydrated } = useSavedTrips();
 
@@ -60,6 +82,9 @@ function PackagesCatalogInner() {
 
   return (
     <div className="editorial-container py-10 sm:py-14 space-y-8">
+      <Suspense fallback={null}>
+        <PackageSearchParamsSync onSync={handleSyncParams} />
+      </Suspense>
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div className="max-w-3xl">
           <p className="text-xs uppercase tracking-wider font-semibold text-kashmir-blue">
@@ -81,12 +106,12 @@ function PackagesCatalogInner() {
         </Link>
       </div>
 
-      {/* Category Filter Pills */}
-      <div className="flex flex-wrap gap-2">
+      {/* Category Filter Pills (single scrollable ribbon on mobile, wrapping grid on sm+) */}
+      <div className="flex overflow-x-auto sm:flex-wrap gap-2 pb-1">
         <button
           type="button"
           onClick={() => setSelectedCategory("All")}
-          className={`rounded-full px-4 py-1.5 text-xs sm:text-sm font-medium border transition-colors ${
+          className={`shrink-0 rounded-full px-4 py-1.5 text-xs sm:text-sm font-medium border transition-colors ${
             selectedCategory === "All"
               ? "bg-royal-navy border-royal-navy text-snow-white"
               : "bg-warm-ivory border-hairline text-ink-slate hover:border-kashmir-blue"
@@ -99,7 +124,7 @@ function PackagesCatalogInner() {
             key={cat.slug}
             type="button"
             onClick={() => setSelectedCategory(cat.label)}
-            className={`rounded-full px-4 py-1.5 text-xs sm:text-sm font-medium border transition-colors ${
+            className={`shrink-0 rounded-full px-4 py-1.5 text-xs sm:text-sm font-medium border transition-colors ${
               selectedCategory === cat.label
                 ? "bg-royal-navy border-royal-navy text-snow-white"
                 : "bg-snow-white border-hairline text-ink-slate hover:border-kashmir-blue"
@@ -188,12 +213,20 @@ function PackagesCatalogInner() {
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filtered.map((pkg) => (
-            <PackageCard key={pkg.slug} pkg={pkg} />
-          ))}
-        </div>
+        <section aria-labelledby="catalog-itineraries-heading">
+          <h2 id="catalog-itineraries-heading" className="sr-only">
+            Curated Kashmir Holiday Itineraries
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filtered.map((pkg) => (
+              <PackageCard key={pkg.slug} pkg={pkg} />
+            ))}
+          </div>
+        </section>
       )}
+
+      {/* Indicative Market Benchmarks & Transfer Tariff Reference */}
+      <IndicativeRatesSection variant="full" />
 
       {/* Floating Compare Bar */}
       {isHydrated && compareSlugs.length > 0 && (
@@ -224,13 +257,5 @@ function PackagesCatalogInner() {
         </div>
       )}
     </div>
-  );
-}
-
-export default function PackagesPage() {
-  return (
-    <Suspense fallback={<div className="editorial-container py-14 text-sm text-muted-slate">Loading Kashmir packages...</div>}>
-      <PackagesCatalogInner />
-    </Suspense>
   );
 }

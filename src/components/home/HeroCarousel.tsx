@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Compass, ArrowRight } from "lucide-react";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 const HERO_SLIDES = [
   {
@@ -34,6 +35,7 @@ const HERO_SLIDES = [
 ];
 
 export function HeroCarousel() {
+  const { t } = useLanguage();
   const [activeIndex, setActiveIndex] = useState(0);
   const [hydrated, setHydrated] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
@@ -60,7 +62,7 @@ export function HeroCarousel() {
   const goNext = () => setActiveIndex((prev) => (prev + 1) % HERO_SLIDES.length);
 
   return (
-    <section className="relative min-h-[540px] sm:min-h-[600px] lg:min-h-[660px] flex items-end bg-deep-navy text-snow-white overflow-hidden">
+    <section className="relative min-h-[470px] sm:min-h-[580px] lg:min-h-[660px] flex items-end bg-deep-navy text-snow-white overflow-hidden">
       {HERO_SLIDES.map((slide, idx) => {
         const isCurrent = idx === activeIndex;
         const isNext = hydrated && idx === (activeIndex + 1) % HERO_SLIDES.length;
@@ -91,13 +93,13 @@ export function HeroCarousel() {
         <div className="max-w-2xl space-y-5">
           <p className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] font-semibold text-warm-ivory/90">
             <span className="h-1.5 w-6 rounded-full bg-logo-crimson inline-block" aria-hidden="true" />
-            <span>Srinagar-Based Travel Specialists</span>
+            <span>{t.hero.eyebrow}</span>
           </p>
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-serif font-medium leading-[1.08] text-snow-white">
-            Kashmir, Your Way.
+            {t.hero.headline}
           </h1>
           <p className="text-base sm:text-lg text-warm-ivory/95 leading-relaxed max-w-xl">
-            From quiet mornings on Dal Lake to the mountains of Gulmarg, plan a Kashmir holiday with our local Srinagar team.
+            {t.hero.subtitle}
           </p>
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <Link
@@ -105,13 +107,13 @@ export function HeroCarousel() {
               className="inline-flex items-center gap-2 rounded-full bg-snow-white px-6 py-3 text-sm sm:text-base font-semibold text-royal-navy hover:bg-warm-ivory transition-colors"
             >
               <Compass className="h-4 w-4 text-logo-crimson" aria-hidden="true" />
-              <span>Plan My Trip</span>
+              <span>{t.hero.primaryCta}</span>
             </Link>
             <Link
               href="/packages"
               className="inline-flex items-center gap-2 rounded-full border border-snow-white/40 bg-deep-navy/45 backdrop-blur-sm px-6 py-3 text-sm sm:text-base font-medium text-snow-white hover:bg-deep-navy/70 transition-colors"
             >
-              <span>Explore Packages</span>
+              <span>{t.hero.secondaryCta}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>

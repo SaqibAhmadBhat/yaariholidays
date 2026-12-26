@@ -7,6 +7,13 @@ import { JOURNAL_ARTICLES } from "@/data/articles";
 import { TRAVEL_SERVICES } from "@/data/services";
 import { KASHMIR_EXPERIENCES } from "@/data/experiences";
 import { SEASONAL_GUIDE_DATA } from "@/data/seasonal-guide";
+import { SUPPORTED_LANGUAGES, TRANSLATIONS } from "@/data/translations";
+import {
+  INDICATIVE_PACKAGE_RATES,
+  RATE_GUIDE_META,
+  REGULATED_ADDON_GUIDANCE,
+  VEHICLE_TRANSFER_BENCHMARKS,
+} from "@/data/rates";
 import { BUSINESS_INFO } from "@/data/business";
 
 describe("Kashmir Static Content & Business Data Integrity", () => {
@@ -64,5 +71,32 @@ describe("Kashmir Static Content & Business Data Integrity", () => {
     expect(BUSINESS_INFO.maps.coordinates.lat).toBeCloseTo(34.032953, 5);
     expect(BUSINESS_INFO.maps.coordinates.lng).toBeCloseTo(74.741196, 5);
     expect("verifiedEmail" in BUSINESS_INFO).toBe(false);
+  });
+
+  it("supports 20 languages (12 Indian including top regional languages + 8 international)", () => {
+    expect(SUPPORTED_LANGUAGES.length).toBe(20);
+    const indian = SUPPORTED_LANGUAGES.filter((l) => l.group === "indian");
+    const intl = SUPPORTED_LANGUAGES.filter((l) => l.group === "international");
+    expect(indian.length).toBe(12);
+    expect(intl.length).toBe(8);
+    for (const lang of SUPPORTED_LANGUAGES) {
+      expect(TRANSLATIONS[lang.code]).toBeDefined();
+      expect(TRANSLATIONS[lang.code]?.hero.headline.length).toBeGreaterThan(3);
+    }
+  });
+
+  it("includes transparent indicative market benchmarks and cab transfer rules without binding fixed prices", () => {
+    expect(INDICATIVE_PACKAGE_RATES.length).toBeGreaterThanOrEqual(5);
+    expect(VEHICLE_TRANSFER_BENCHMARKS.length).toBeGreaterThanOrEqual(3);
+    expect(REGULATED_ADDON_GUIDANCE.length).toBeGreaterThanOrEqual(4);
+    expect(RATE_GUIDE_META.disclaimer.toLowerCase()).toContain("indicative");
+
+    const packageSlugs = new Set(TOUR_PACKAGES.map((p) => p.slug));
+    for (const row of INDICATIVE_PACKAGE_RATES) {
+      expect(row.indicativeRangeInr).toContain("₹");
+      if (row.suggestedSlug) {
+        expect(packageSlugs.has(row.suggestedSlug)).toBe(true);
+      }
+    }
   });
 });

@@ -4,6 +4,7 @@ import { ArrowRight, Info } from "lucide-react";
 import { TRAVEL_SERVICES } from "@/data/services";
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
 import { EnquiryForm } from "@/components/enquiry/EnquiryForm";
+import { IndicativeRatesSection } from "@/components/shared/IndicativeRatesSection";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { buildWebPageSchema } from "@/data/seo";
 
@@ -78,6 +79,8 @@ export default function ServicesPage() {
             </article>
           ))}
         </div>
+
+        <IndicativeRatesSection variant="full" />
 
         <section className="rounded-2xl border border-hairline bg-warm-ivory p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-5 space-y-3">

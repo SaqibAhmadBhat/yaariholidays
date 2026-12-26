@@ -8,6 +8,7 @@ import { TOUR_PACKAGES } from "@/data/packages";
 import { DESTINATIONS } from "@/data/destinations";
 import { BUSINESS_INFO } from "@/data/business";
 import { inferSeasonFromMonth } from "@/lib/planner";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 const MONTHS = [
   "January", "February", "March", "April", "May", "June",
@@ -37,6 +38,7 @@ const STYLES = [
 ];
 
 export function TourFinder() {
+  const { t } = useLanguage();
   const [destination, setDestination] = useState("all");
   const [month, setMonth] = useState("April");
   const [duration, setDuration] = useState("all");
@@ -72,10 +74,10 @@ export function TourFinder() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-5">
           <div>
             <p className="text-xs uppercase tracking-wider font-semibold text-kashmir-blue">
-              Intelligent Journey Finder
+              {t.finder.eyebrow}
             </p>
             <h2 className="text-2xl sm:text-3xl font-serif text-ink-slate mt-0.5">
-              Find Your Ideal Kashmir Itinerary
+              {t.finder.title}
             </h2>
           </div>
           <Link
@@ -92,12 +94,12 @@ export function TourFinder() {
             e.preventDefault();
             setHasSearched(true);
           }}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3.5"
+          className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5"
         >
           <label className="block">
             <span className="flex items-center gap-1.5 text-xs font-medium text-muted-slate mb-1.5">
               <MapPin className="h-3.5 w-3.5 text-kashmir-blue" aria-hidden="true" />
-              Destination
+              {t.finder.destination}
             </span>
             <select
               value={destination}
@@ -119,7 +121,7 @@ export function TourFinder() {
           <label className="block">
             <span className="flex items-center gap-1.5 text-xs font-medium text-muted-slate mb-1.5">
               <Calendar className="h-3.5 w-3.5 text-kashmir-blue" aria-hidden="true" />
-              Travel Month
+              {t.finder.month}
             </span>
             <select
               value={month}
@@ -139,7 +141,7 @@ export function TourFinder() {
 
           <label className="block">
             <span className="block text-xs font-medium text-muted-slate mb-1.5">
-              Duration
+              {t.finder.duration}
             </span>
             <select
               value={duration}
@@ -160,7 +162,7 @@ export function TourFinder() {
           <label className="block">
             <span className="flex items-center gap-1.5 text-xs font-medium text-muted-slate mb-1.5">
               <Users className="h-3.5 w-3.5 text-kashmir-blue" aria-hidden="true" />
-              Travellers
+              {t.finder.travellers}
             </span>
             <select
               value={travellers}
@@ -177,7 +179,7 @@ export function TourFinder() {
 
           <label className="block">
             <span className="block text-xs font-medium text-muted-slate mb-1.5">
-              Travel Style
+              {t.finder.style}
             </span>
             <select
               value={style}
@@ -197,7 +199,7 @@ export function TourFinder() {
 
           <label className="block">
             <span className="block text-xs font-medium text-muted-slate mb-1.5">
-              Optional Budget
+              {t.finder.budget}
             </span>
             <div className="flex gap-2">
               <input

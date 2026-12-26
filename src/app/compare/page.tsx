@@ -58,8 +58,69 @@ export default function ComparePackagesPage() {
           </Link>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-hairline bg-snow-white">
-          <table className="w-full text-left text-sm min-w-[680px]">
+        <>
+          {/* Mobile Stacked Comparison Cards */}
+          <div className="md:hidden grid grid-cols-1 gap-5">
+            {selected.map((pkg) => (
+              <article
+                key={pkg.slug}
+                className="rounded-2xl border border-hairline bg-snow-white overflow-hidden"
+              >
+                <div className="relative h-44 w-full">
+                  <Image src={pkg.heroImage} alt={pkg.title} fill sizes="100vw" className="object-cover" />
+                  <button
+                    type="button"
+                    onClick={() => toggleComparePackage(pkg.slug)}
+                    aria-label={`Remove ${pkg.title}`}
+                    className="absolute top-3 right-3 h-8 w-8 rounded-full bg-deep-navy/80 text-snow-white flex items-center justify-center"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+                <div className="p-5 space-y-3">
+                  <Link href={`/packages/${pkg.slug}`} className="font-serif text-xl text-ink-slate hover:text-kashmir-blue block">
+                    {pkg.title}
+                  </Link>
+                  <dl className="divide-y divide-hairline text-xs border-t border-hairline">
+                    <div className="py-2 flex justify-between gap-3">
+                      <dt className="font-semibold text-ink-slate">Duration</dt>
+                      <dd className="text-muted-slate">{pkg.days} Days / {pkg.nights} Nights</dd>
+                    </div>
+                    <div className="py-2 flex justify-between gap-3">
+                      <dt className="font-semibold text-ink-slate">Difficulty &amp; Pace</dt>
+                      <dd className="text-muted-slate">{pkg.difficulty}</dd>
+                    </div>
+                    <div className="py-2 flex justify-between gap-3">
+                      <dt className="font-semibold text-ink-slate">Best Months</dt>
+                      <dd className="text-muted-slate text-right">{pkg.bestMonthsLabel}</dd>
+                    </div>
+                    <div className="py-2 space-y-1">
+                      <dt className="font-semibold text-ink-slate">Route Stops</dt>
+                      <dd className="text-kashmir-blue font-medium">{pkg.routeStops.join(" • ")}</dd>
+                    </div>
+                    <div className="py-2 space-y-1">
+                      <dt className="font-semibold text-ink-slate">Stay Options</dt>
+                      <dd className="text-muted-slate">{pkg.accommodationOptions.join(", ")}</dd>
+                    </div>
+                    <div className="py-2 flex justify-between gap-3">
+                      <dt className="font-semibold text-ink-slate">Quotation</dt>
+                      <dd className="font-semibold text-royal-navy">{BUSINESS_INFO.priceDisclaimer}</dd>
+                    </div>
+                  </dl>
+                  <Link
+                    href={`/packages/${pkg.slug}`}
+                    className="flex w-full items-center justify-center rounded-full bg-royal-navy px-4 py-2.5 text-xs font-semibold text-snow-white"
+                  >
+                    View &amp; Request Quote
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          {/* Tablet & Desktop Side-by-Side Table */}
+          <div className="hidden md:block overflow-x-auto rounded-2xl border border-hairline bg-snow-white">
+            <table className="w-full text-left text-sm">
             <thead className="border-b border-hairline bg-warm-ivory/60">
               <tr>
                 <th className="p-4 w-48 text-xs uppercase tracking-wider text-muted-slate">
@@ -139,7 +200,8 @@ export default function ComparePackagesPage() {
               </tr>
             </tbody>
           </table>
-        </div>
+          </div>
+        </>
       )}
     </div>
   );

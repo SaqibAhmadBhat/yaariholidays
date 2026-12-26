@@ -52,6 +52,22 @@ test.describe("Yaari Holidays Static Export E2E & Visual Audit", () => {
       })
     ).toBeVisible();
 
+    // Language Switcher: verify 20 languages and live switch to Hindi & Urdu RTL
+    const langBox = page.getByRole("listbox", { name: "Select display language" });
+    await page.getByRole("button", { name: /Language: English/i }).click();
+    await expect(langBox.getByRole("option")).toHaveCount(20);
+    await langBox.getByRole("option", { name: /Hindi/i }).click();
+    await expect(
+      page.getByRole("heading", { name: "कश्मीर, आपके अंदाज़ में।", level: 1 })
+    ).toBeVisible();
+    // Switch to Urdu to verify RTL support then back to English
+    await page.getByRole("button", { name: /भाषा: Hindi/i }).click();
+    await langBox.getByRole("option", { name: /Urdu/i }).click();
+    expect(await page.evaluate(() => document.documentElement.dir)).toBe("rtl");
+    await page.getByRole("button", { name: /زبان: Urdu/i }).click();
+    await langBox.getByRole("option", { name: /English/i }).click();
+    expect(await page.evaluate(() => document.documentElement.dir)).toBe("ltr");
+
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, "home-desktop-1440.png"),
       fullPage: false,
@@ -118,7 +134,9 @@ test.describe("Yaari Holidays Static Export E2E & Visual Audit", () => {
     expect(savedRobots).toContain("noindex");
 
     await page.goto("/compare", { waitUntil: "load" });
-    await expect(page.getByText("Lakeside & Pine Valley Honeymoon").first()).toBeVisible();
+    await expect(
+      page.getByRole("table").getByRole("link", { name: "Lakeside & Pine Valley Honeymoon" })
+    ).toBeVisible();
     const compareRobots = await page.locator('meta[name="robots"]').getAttribute("content");
     expect(compareRobots).toContain("noindex");
 

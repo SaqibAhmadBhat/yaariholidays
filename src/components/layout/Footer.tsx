@@ -6,7 +6,7 @@ import { FOOTER_LEGAL_LINKS } from "@/data/navigation";
 
 export function Footer() {
   return (
-    <footer className="border-t border-hairline bg-deep-navy text-snow-white pb-16 md:pb-0">
+    <footer className="border-t border-hairline bg-deep-navy text-snow-white pb-24 md:pb-0">
       <div className="editorial-container py-14 lg:py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
           {/* Brand Column */}

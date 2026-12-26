@@ -16,12 +16,15 @@ import {
 import { BUSINESS_INFO } from "@/data/business";
 import { PACKAGE_CATEGORIES } from "@/data/packages";
 import { DESTINATIONS } from "@/data/destinations";
-import { DESTINATION_MEGA_GROUPS, PRIMARY_NAV_LINKS } from "@/data/navigation";
+import { DESTINATION_MEGA_GROUPS } from "@/data/navigation";
 import { useSavedTrips } from "@/components/providers/SavedTripsProvider";
+import { useLanguage } from "@/components/providers/LanguageProvider";
+import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 
 export function Header() {
   const pathname = usePathname();
   const { savedPackageSlugs, savedPlans, isHydrated } = useSavedTrips();
+  const { t } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeMega, setActiveMega] = useState<"packages" | "destinations" | null>(null);
 
@@ -43,33 +46,44 @@ export function Header() {
 
   const savedCount = isHydrated ? savedPackageSlugs.length + savedPlans.length : 0;
 
+  const navItems = [
+    { href: "/", label: t.nav.home },
+    { href: "/packages", label: t.nav.packages, megaMenu: "packages" as const },
+    { href: "/destinations", label: t.nav.destinations, megaMenu: "destinations" as const },
+    { href: "/experiences", label: t.nav.experiences },
+    { href: "/services", label: t.nav.services },
+    { href: "/journal", label: t.nav.journal },
+    { href: "/about", label: t.nav.about },
+    { href: "/contact", label: t.nav.contact },
+  ];
+
   return (
     <header
       className="sticky top-0 z-50 border-b border-hairline bg-snow-white/95 backdrop-blur-md"
       onMouseLeave={() => setActiveMega(null)}
     >
       {/* Utility contact bar */}
-      <div className="bg-deep-navy text-snow-white text-xs py-1.5">
-        <div className="editorial-container flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-3 min-w-0">
+      <div className="bg-deep-navy text-snow-white text-[11px] sm:text-xs py-1.5">
+        <div className="editorial-container flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
             <span className="inline-flex items-center gap-1.5 truncate">
               <MapPin className="h-3.5 w-3.5 shrink-0 text-logo-crimson" aria-hidden="true" />
-              <span className="truncate">Humhama, Near Srinagar Airport, Kashmir</span>
+              <span className="truncate">Humhama, Near Srinagar Airport</span>
             </span>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 sm:gap-4 shrink-0">
             <a
               href={BUSINESS_INFO.founder.telHref}
-              className="inline-flex items-center gap-1 hover:text-warm-ivory transition-colors"
+              className="inline-flex items-center gap-1 hover:text-warm-ivory transition-colors whitespace-nowrap"
             >
-              <Phone className="h-3 w-3" aria-hidden="true" />
+              <Phone className="h-3 w-3 shrink-0" aria-hidden="true" />
               <span>{BUSINESS_INFO.founder.phone}</span>
             </a>
             <a
               href={BUSINESS_INFO.salesManager.telHrefs[0]}
-              className="hidden sm:inline-flex items-center gap-1 hover:text-warm-ivory transition-colors"
+              className="hidden sm:inline-flex items-center gap-1 hover:text-warm-ivory transition-colors whitespace-nowrap"
             >
-              <Phone className="h-3 w-3" aria-hidden="true" />
+              <Phone className="h-3 w-3 shrink-0" aria-hidden="true" />
               <span>{BUSINESS_INFO.salesManager.phones[0]}</span>
             </a>
           </div>
@@ -77,11 +91,11 @@ export function Header() {
       </div>
 
       {/* Main Navigation Row */}
-      <div className="editorial-container flex h-16 lg:h-[72px] items-center justify-between gap-3">
+      <div className="editorial-container flex h-14 sm:h-16 lg:h-[72px] items-center justify-between gap-2 sm:gap-3">
         <Link
           href="/"
           aria-label="Yaari Holidays Home"
-          className="flex items-center shrink-0 py-1"
+          className="flex items-center shrink-0 py-1 min-w-0"
         >
           <Image
             src="/brand/yaari-holidays-logo.png"
@@ -89,16 +103,16 @@ export function Header() {
             width={186}
             height={33}
             priority
-            className="h-7 sm:h-8 w-auto object-contain"
+            className="h-6 sm:h-8 w-auto object-contain"
           />
         </Link>
 
         {/* Desktop Nav */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden xl:flex items-center gap-3.5 2xl:gap-5 text-[13px] 2xl:text-sm font-medium text-ink-slate whitespace-nowrap"
+          className="hidden xl:flex items-center gap-3 2xl:gap-4 text-[13px] 2xl:text-sm font-medium text-ink-slate whitespace-nowrap"
         >
-          {PRIMARY_NAV_LINKS.map((item) => {
+          {navItems.map((item) => {
             const isActive =
               item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
 
@@ -141,14 +155,16 @@ export function Header() {
         </nav>
 
         {/* Action Cluster */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <LanguageSwitcher />
+
           <Link
             href="/saved-trips"
-            className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-warm-ivory px-3 py-2 text-xs sm:text-sm font-medium text-ink-slate hover:border-kashmir-blue transition-colors"
-            aria-label={`Saved Trips (${savedCount})`}
+            className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-warm-ivory px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-medium text-ink-slate hover:border-kashmir-blue transition-colors h-9 sm:h-10"
+            aria-label={`${t.nav.savedTrips} (${savedCount})`}
           >
             <Bookmark className="h-4 w-4 text-kashmir-blue" aria-hidden="true" />
-            <span className="hidden sm:inline">Saved Trips</span>
+            <span className="hidden md:inline">{t.nav.savedTrips}</span>
             {savedCount > 0 && (
               <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-kashmir-blue px-1.5 text-[11px] font-semibold text-snow-white">
                 {savedCount}
@@ -158,10 +174,10 @@ export function Header() {
 
           <Link
             href="/plan-my-trip"
-            className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-royal-navy px-4 py-2 text-sm font-medium text-snow-white hover:bg-kashmir-blue transition-colors"
+            className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-royal-navy px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-medium text-snow-white hover:bg-kashmir-blue transition-colors h-9 sm:h-10 whitespace-nowrap"
           >
             <Compass className="h-4 w-4" aria-hidden="true" />
-            <span>Plan My Trip</span>
+            <span>{t.nav.planMyTrip}</span>
           </Link>
 
           <button
@@ -169,7 +185,7 @@ export function Header() {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={mobileOpen}
-            className="xl:hidden inline-flex h-10 w-10 items-center justify-center rounded-lg border border-hairline text-ink-slate hover:bg-warm-ivory"
+            className="xl:hidden inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-lg border border-hairline text-ink-slate hover:bg-warm-ivory"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -280,24 +296,24 @@ export function Header() {
 
       {/* Mobile Navigation Drawer */}
       {mobileOpen && (
-        <div className="xl:hidden border-t border-hairline bg-snow-white max-h-[calc(100vh-110px)] overflow-y-auto">
-          <nav aria-label="Mobile Navigation" className="editorial-container py-5 space-y-2">
+        <div className="xl:hidden border-t border-hairline bg-snow-white max-h-[calc(100dvh-104px)] overflow-y-auto">
+          <nav aria-label="Mobile Navigation" className="editorial-container py-5 pb-24 space-y-1.5">
             {[
-              { href: "/", label: "Home" },
-              { href: "/packages", label: "Kashmir Packages" },
-              { href: "/destinations", label: "Destinations (18 Guides)" },
+              { href: "/", label: t.nav.home },
+              { href: "/packages", label: t.nav.packages },
+              { href: "/destinations", label: t.nav.destinations },
               { href: "/map", label: "Interactive Kashmir Map" },
-              { href: "/experiences", label: "Experiences" },
-              { href: "/services", label: "Travel Services" },
-              { href: "/journal", label: "Travel Guide & Journal" },
-              { href: "/about", label: "About Yaari Holidays" },
-              { href: "/contact", label: "Contact & Srinagar Office" },
-              { href: "/saved-trips", label: `Saved Trips${savedCount ? ` (${savedCount})` : ""}` },
+              { href: "/experiences", label: t.nav.experiences },
+              { href: "/services", label: t.nav.services },
+              { href: "/journal", label: t.nav.journal },
+              { href: "/about", label: t.nav.about },
+              { href: "/contact", label: t.nav.contact },
+              { href: "/saved-trips", label: `${t.nav.savedTrips}${savedCount ? ` (${savedCount})` : ""}` },
             ].map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`block rounded-lg px-3 py-2.5 text-base font-medium ${
+                className={`flex items-center min-h-[44px] rounded-lg px-3 py-2.5 text-base font-medium ${
                   pathname === item.href
                     ? "bg-warm-ivory text-kashmir-blue font-semibold"
                     : "text-ink-slate hover:bg-warm-ivory"
@@ -313,14 +329,14 @@ export function Header() {
                 className="flex w-full items-center justify-center gap-2 rounded-full bg-royal-navy px-4 py-3 text-sm font-semibold text-snow-white"
               >
                 <Compass className="h-4 w-4" aria-hidden="true" />
-                <span>Plan My Trip</span>
+                <span>{t.nav.planMyTrip}</span>
               </Link>
               <a
                 href={BUSINESS_INFO.founder.telHref}
                 className="flex w-full items-center justify-center gap-2 rounded-full border border-hairline bg-warm-ivory px-4 py-2.5 text-sm font-medium text-ink-slate"
               >
                 <Phone className="h-4 w-4 text-kashmir-blue" aria-hidden="true" />
-                <span>Call {BUSINESS_INFO.founder.phone}</span>
+                <span>{t.sections.callNow} {BUSINESS_INFO.founder.phone}</span>
               </a>
             </div>
           </nav>

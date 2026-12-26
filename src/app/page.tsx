@@ -15,6 +15,7 @@ import { TourFinder } from "@/components/home/TourFinder";
 import { SeasonalGuide } from "@/components/home/SeasonalGuide";
 import { PackageCard } from "@/components/packages/PackageCard";
 import { FaqAccordion } from "@/components/home/FaqAccordion";
+import { TranslatedSectionHeading } from "@/components/home/TranslatedHeading";
 import { EnquiryForm } from "@/components/enquiry/EnquiryForm";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { TOUR_PACKAGES } from "@/data/packages";
@@ -69,9 +70,7 @@ export default function HomePage() {
               <p className="text-xs uppercase tracking-wider font-semibold text-kashmir-blue">
                 Curated Suggested Itineraries
               </p>
-              <h2 className="text-3xl sm:text-4xl font-serif text-ink-slate mt-1">
-                Featured Kashmir Packages
-              </h2>
+              <TranslatedSectionHeading sectionKey="featuredPackages" />
               <p className="text-sm sm:text-base text-muted-slate mt-2">
                 Thoughtfully paced journeys from 3 to 10 days—every itinerary is customisable around your arrival flight, hotel tier, and season.
               </p>
@@ -101,9 +100,7 @@ export default function HomePage() {
               <p className="text-xs uppercase tracking-wider font-semibold text-chinar-green">
                 18 Regional Destination Guides
               </p>
-              <h2 className="text-3xl sm:text-4xl font-serif text-ink-slate mt-1">
-                Explore Kashmir&apos;s Lakes, Valleys &amp; Passes
-              </h2>
+              <TranslatedSectionHeading sectionKey="exploreDestinations" />
               <p className="text-sm sm:text-base text-muted-slate mt-2">
                 From iconic houseboat channels in Srinagar to offbeat pine pastures in Doodhpathri and frontier passes in Gurez.
               </p>
@@ -166,9 +163,10 @@ export default function HomePage() {
             <p className="text-xs uppercase tracking-[0.18em] font-semibold text-warm-ivory/80">
               10-Step Smart Trip Planner
             </p>
-            <h2 className="text-3xl sm:text-4xl font-serif text-snow-white">
-              Design a Realistic Kashmir Itinerary in Minutes
-            </h2>
+            <TranslatedSectionHeading
+              sectionKey="plannerTitle"
+              className="text-3xl sm:text-4xl font-serif text-snow-white"
+            />
             <p className="text-sm sm:text-base text-warm-ivory/85 leading-relaxed max-w-2xl">
               Instead of guessing how far Gulmarg sits from Pahalgam or which passes close in winter, build a day-by-day route calibrated to your arrival timing, children or family pace, and seasonal road access—then send it straight to our Humhama desk for a formal quotation.
             </p>
@@ -216,9 +214,7 @@ export default function HomePage() {
               <p className="text-xs uppercase tracking-wider font-semibold text-kashmir-blue">
                 On-Ground Kashmir Support
               </p>
-              <h2 className="text-3xl sm:text-4xl font-serif text-ink-slate mt-1">
-                Travel Services &amp; Experiences
-              </h2>
+              <TranslatedSectionHeading sectionKey="servicesTitle" />
               <p className="text-sm sm:text-base text-muted-slate mt-2">
                 Enquire for full holiday coordination or individual arrangements—from Srinagar Airport pickups to houseboats and private valley cabs.
               </p>
@@ -266,9 +262,7 @@ export default function HomePage() {
               <p className="text-xs uppercase tracking-wider font-semibold text-chinar-green">
                 Local Accountability in Humhama, Srinagar
               </p>
-              <h2 className="text-3xl sm:text-4xl font-serif text-ink-slate mt-1">
-                Why Travellers Plan With Yaari Holidays
-              </h2>
+              <TranslatedSectionHeading sectionKey="whyChooseTitle" />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -363,9 +357,7 @@ export default function HomePage() {
               <p className="text-xs uppercase tracking-wider font-semibold text-kashmir-blue">
                 Kashmir Travel Journal
               </p>
-              <h2 className="text-3xl sm:text-4xl font-serif text-ink-slate mt-1">
-                Practical Guides Written in Srinagar
-              </h2>
+              <TranslatedSectionHeading sectionKey="journalTitle" />
               <p className="text-sm sm:text-base text-muted-slate mt-2">
                 15 research-backed guides on seasonal weather, Gondola bookings, local transport rules, and offbeat valleys.
               </p>
@@ -424,9 +416,7 @@ export default function HomePage() {
             <p className="text-xs uppercase tracking-wider font-semibold text-chinar-green">
               Before You Travel
             </p>
-            <h2 className="text-3xl sm:text-4xl font-serif text-ink-slate mt-1">
-              Frequently Asked Questions
-            </h2>
+            <TranslatedSectionHeading sectionKey="faqTitle" />
           </div>
           <FaqAccordion faqs={HOME_FAQS} />
         </div>
@@ -439,9 +429,10 @@ export default function HomePage() {
             <p className="text-xs uppercase tracking-wider font-semibold text-kashmir-blue">
               Direct Consultation
             </p>
-            <h2 className="text-3xl sm:text-4xl font-serif text-ink-slate">
-              Speak With Our Srinagar Team
-            </h2>
+            <TranslatedSectionHeading
+              sectionKey="contactTitle"
+              className="text-3xl sm:text-4xl font-serif text-ink-slate"
+            />
             <p className="text-sm sm:text-base text-muted-slate leading-relaxed">
               Share your preferred travel month, group size, and stay preferences to receive a tailored quotation directly from our Humhama office.
             </p>
