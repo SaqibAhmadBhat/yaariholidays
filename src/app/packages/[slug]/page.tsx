@@ -126,11 +126,17 @@ export default async function PackageDetailPage({
             <section className="rounded-2xl border border-hairline bg-warm-ivory p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3">
                 <div>
-                  <p className="text-xs uppercase tracking-wider font-semibold text-muted-slate">
-                    Suggested Itinerary Notice
+                  <p className="text-xs uppercase tracking-wider font-semibold text-kashmir-blue">
+                    {pkg.rateLabel} &bull; Indicative Package Rate
                   </p>
-                  <p className="font-serif text-xl text-royal-navy">
-                    {BUSINESS_INFO.priceDisclaimer}
+                  <p className="font-serif text-2xl sm:text-3xl text-royal-navy mt-0.5">
+                    INR {pkg.indicativeRateInr.toLocaleString("en-IN")}{" "}
+                    <span className="text-sm font-sans font-normal text-muted-slate">
+                      / Per Person
+                    </span>
+                  </p>
+                  <p className="text-xs text-muted-slate mt-0.5">
+                    {pkg.rateBasisNote} &bull; {BUSINESS_INFO.priceDisclaimer}
                   </p>
                 </div>
                 <span className="rounded-full bg-snow-white border border-hairline px-3.5 py-1 text-xs font-medium text-ink-slate">

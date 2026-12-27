@@ -5,14 +5,13 @@ import Link from "next/link";
 import Image from "next/image";
 import { Bookmark, Scale, ArrowRight } from "lucide-react";
 import type { TourPackage } from "@/types";
-import { BUSINESS_INFO } from "@/data/business";
 import { useSavedTrips } from "@/components/providers/SavedTripsProvider";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 
 export function PackageCard({ pkg }: { pkg: TourPackage }) {
   const { savedPackageSlugs, compareSlugs, toggleSavePackage, toggleComparePackage, isHydrated } =
     useSavedTrips();
-  const { t, ui } = useLanguage();
+  const { ui } = useLanguage();
 
   const isSaved = isHydrated && savedPackageSlugs.includes(pkg.slug);
   const isCompared = isHydrated && compareSlugs.includes(pkg.slug);
@@ -83,16 +82,24 @@ export function PackageCard({ pkg }: { pkg: TourPackage }) {
           </p>
         </div>
 
-        <div className="pt-3 border-t border-hairline flex items-center justify-between gap-3">
+        <div className="pt-3 border-t border-hairline flex items-end justify-between gap-3">
           <div>
-            <p className="text-xs text-muted-slate">{ui.suggestedItinerary}</p>
-            <p className="text-xs sm:text-sm font-semibold text-royal-navy">
-              {t.sections.requestQuote || BUSINESS_INFO.priceDisclaimer}
+            <p className="text-[11px] uppercase tracking-wider font-medium text-muted-slate">
+              {ui.startingFrom}
+            </p>
+            <p className="text-base sm:text-lg font-serif font-semibold text-royal-navy leading-tight">
+              INR {pkg.indicativeRateInr.toLocaleString("en-IN")}
+              <span className="text-xs font-sans font-normal text-muted-slate">
+                {" "}/ {ui.perPerson}
+              </span>
+            </p>
+            <p className="text-[11px] text-muted-slate mt-0.5 line-clamp-1">
+              {pkg.rateBasisNote}
             </p>
           </div>
           <Link
             href={`/packages/${pkg.slug}`}
-            className="inline-flex items-center gap-1.5 rounded-full bg-warm-ivory border border-hairline px-4 py-2 text-xs font-semibold text-ink-slate hover:border-kashmir-blue hover:text-kashmir-blue transition-colors"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-warm-ivory border border-hairline px-4 py-2 text-xs font-semibold text-ink-slate hover:border-kashmir-blue hover:text-kashmir-blue transition-colors"
           >
             <span>{ui.viewDetails}</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

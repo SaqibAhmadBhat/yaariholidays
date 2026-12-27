@@ -6,7 +6,6 @@ import Image from "next/image";
 import { Calendar, Compass, MapPin, Search, Users } from "lucide-react";
 import { TOUR_PACKAGES } from "@/data/packages";
 import { DESTINATIONS } from "@/data/destinations";
-import { BUSINESS_INFO } from "@/data/business";
 import { inferSeasonFromMonth } from "@/lib/planner";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 
@@ -284,9 +283,20 @@ export function TourFinder() {
                         {pkg.routeStops.join(" • ")}
                       </p>
                     </div>
-                    <p className="mt-3 pt-2.5 border-t border-hairline text-xs font-medium text-royal-navy">
-                      {t.sections.requestQuote || BUSINESS_INFO.priceDisclaimer}
-                    </p>
+                    <div className="mt-3 pt-2.5 border-t border-hairline flex items-baseline justify-between gap-2">
+                      <div>
+                        <span className="text-[10px] uppercase tracking-wider text-muted-slate block">
+                          {ui.startingFrom}
+                        </span>
+                        <span className="text-sm font-serif font-semibold text-royal-navy">
+                          INR {pkg.indicativeRateInr.toLocaleString("en-IN")}
+                        </span>
+                        <span className="text-[11px] text-muted-slate"> / {ui.perPerson}</span>
+                      </div>
+                      <span className="text-[11px] font-semibold text-kashmir-blue shrink-0">
+                        {ui.viewDetails} &rarr;
+                      </span>
+                    </div>
                   </div>
                 </Link>
               ))}

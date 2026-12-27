@@ -98,6 +98,9 @@ export interface TourPackage {
   exclusions: string[];
   optionalActivities: string[];
   importantNotes: string[];
+  indicativeRateInr: number;
+  rateLabel: string;
+  rateBasisNote: string;
   isSuggestedItinerary: boolean;
   featured?: boolean;
 }

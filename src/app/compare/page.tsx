@@ -5,7 +5,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { Scale, X } from "lucide-react";
 import { TOUR_PACKAGES } from "@/data/packages";
-import { BUSINESS_INFO } from "@/data/business";
 import { useSavedTrips } from "@/components/providers/SavedTripsProvider";
 
 export default function ComparePackagesPage() {
@@ -103,8 +102,10 @@ export default function ComparePackagesPage() {
                       <dd className="text-muted-slate">{pkg.accommodationOptions.join(", ")}</dd>
                     </div>
                     <div className="py-2 flex justify-between gap-3">
-                      <dt className="font-semibold text-ink-slate">Quotation</dt>
-                      <dd className="font-semibold text-royal-navy">{BUSINESS_INFO.priceDisclaimer}</dd>
+                      <dt className="font-semibold text-ink-slate">Starting Rate</dt>
+                      <dd className="font-semibold text-royal-navy text-right">
+                        INR {pkg.indicativeRateInr.toLocaleString("en-IN")} / Per Person
+                      </dd>
                     </div>
                   </dl>
                   <Link
@@ -178,10 +179,14 @@ export default function ComparePackagesPage() {
                 ))}
               </tr>
               <tr>
-                <td className="p-4 font-semibold text-ink-slate">Quotation</td>
+                <td className="p-4 font-semibold text-ink-slate">Indicative Rate</td>
                 {selected.map((p) => (
-                  <td key={p.slug} className="p-4 font-semibold text-royal-navy">
-                    {BUSINESS_INFO.priceDisclaimer}
+                  <td key={p.slug} className="p-4">
+                    <span className="font-serif text-base font-semibold text-royal-navy">
+                      INR {p.indicativeRateInr.toLocaleString("en-IN")}
+                    </span>{" "}
+                    <span className="text-xs text-muted-slate">/ Per Person*</span>
+                    <p className="text-[11px] text-muted-slate mt-0.5">{p.rateBasisNote}</p>
                   </td>
                 ))}
               </tr>

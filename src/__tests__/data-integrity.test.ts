@@ -32,7 +32,7 @@ describe("Kashmir Static Content & Business Data Integrity", () => {
     }
   });
 
-  it("contains all 12 package categories and 3-to-10-day itineraries with zero fake prices", () => {
+  it("contains all 12 package categories and 3-to-10-day itineraries with calibrated indicative INR rates", () => {
     expect(PACKAGE_CATEGORIES.length).toBe(12);
     const daysCovered = new Set(TOUR_PACKAGES.map((p) => p.days));
     expect(daysCovered.has(3)).toBe(true);
@@ -42,6 +42,12 @@ describe("Kashmir Static Content & Business Data Integrity", () => {
     expect(daysCovered.has(7)).toBe(true);
     expect(daysCovered.has(8)).toBe(true);
     expect(daysCovered.has(10)).toBe(true);
+    for (const pkg of TOUR_PACKAGES) {
+      expect(pkg.indicativeRateInr).toBeGreaterThanOrEqual(8000);
+      expect(pkg.indicativeRateInr).toBeLessThanOrEqual(40000);
+      expect(pkg.rateLabel).toBe("Starting From");
+      expect(pkg.rateBasisNote.length).toBeGreaterThan(5);
+    }
     expect(BUSINESS_INFO.priceDisclaimer).toBe("Request a personalised quote");
   });
 
