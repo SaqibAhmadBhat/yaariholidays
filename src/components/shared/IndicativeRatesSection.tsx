@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import { Car, Info, IndianRupee, MessageCircle, Phone, ShieldCheck } from "lucide-react";
 import {
@@ -7,6 +9,7 @@ import {
   VEHICLE_TRANSFER_BENCHMARKS,
 } from "@/data/rates";
 import { BUSINESS_INFO, buildWhatsAppLink } from "@/data/business";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 interface IndicativeRatesSectionProps {
   /** Whether to show full package + vehicle tables or a compact transport-focused view. */
@@ -16,6 +19,7 @@ interface IndicativeRatesSectionProps {
 export function IndicativeRatesSection({
   variant = "full",
 }: IndicativeRatesSectionProps) {
+  const { t, ui } = useLanguage();
   const quoteWhatsAppHref = buildWhatsAppLink(
     `Hello Yaari Holidays, I checked your ${
       variant === "transport"
@@ -39,10 +43,10 @@ export function IndicativeRatesSection({
             id="indicative-rates-heading"
             className="text-2xl sm:text-4xl font-serif text-ink-slate"
           >
-            {RATE_GUIDE_META.heading}
+            {ui.ratesTitle}
           </h2>
           <p className="text-sm sm:text-base text-muted-slate leading-relaxed">
-            {RATE_GUIDE_META.subheading}
+            {ui.ratesSubtitle}
           </p>
         </div>
 
@@ -54,7 +58,7 @@ export function IndicativeRatesSection({
             className="inline-flex items-center gap-2 rounded-full bg-chinar-green px-5 py-2.5 text-sm font-semibold text-snow-white hover:bg-chinar-green/90 self-start shrink-0"
           >
             <MessageCircle className="h-4 w-4" aria-hidden="true" />
-            <span>{BUSINESS_INFO.priceDisclaimer}</span>
+            <span>{t.sections.requestQuote || BUSINESS_INFO.priceDisclaimer}</span>
           </a>
         ) : (
           <a
@@ -62,7 +66,7 @@ export function IndicativeRatesSection({
             className="inline-flex items-center gap-2 rounded-full bg-royal-navy px-5 py-2.5 text-sm font-semibold text-snow-white hover:bg-kashmir-blue self-start shrink-0"
           >
             <Phone className="h-4 w-4" aria-hidden="true" />
-            <span>Call {BUSINESS_INFO.founder.phone}</span>
+            <span>{t.sections.callNow} {BUSINESS_INFO.founder.phone}</span>
           </a>
         )}
       </div>

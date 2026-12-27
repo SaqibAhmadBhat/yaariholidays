@@ -8,6 +8,7 @@ import { TRAVEL_SERVICES } from "@/data/services";
 import { KASHMIR_EXPERIENCES } from "@/data/experiences";
 import { SEASONAL_GUIDE_DATA } from "@/data/seasonal-guide";
 import { SUPPORTED_LANGUAGES, TRANSLATIONS } from "@/data/translations";
+import { UI_PACKS } from "@/data/translations-ui";
 import {
   INDICATIVE_PACKAGE_RATES,
   RATE_GUIDE_META,
@@ -82,6 +83,9 @@ describe("Kashmir Static Content & Business Data Integrity", () => {
     for (const lang of SUPPORTED_LANGUAGES) {
       expect(TRANSLATIONS[lang.code]).toBeDefined();
       expect(TRANSLATIONS[lang.code]?.hero.headline.length).toBeGreaterThan(3);
+      expect(UI_PACKS[lang.code]).toBeDefined();
+      expect(UI_PACKS[lang.code]?.packagesTitle.length).toBeGreaterThan(3);
+      expect(UI_PACKS[lang.code]?.footerTagline.length).toBeGreaterThan(5);
     }
   });
 

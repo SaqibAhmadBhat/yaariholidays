@@ -4,6 +4,7 @@ import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { JOURNAL_ARTICLES } from "@/data/articles";
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
+import { UiText } from "@/components/home/TranslatedHeading";
 
 export const metadata: Metadata = {
   title: "Kashmir Travel Guide & Journal | Practical Local Articles",
@@ -26,10 +27,10 @@ export default function JournalIndexPage() {
           Editorial Travel Journal ({JOURNAL_ARTICLES.length} Guides)
         </p>
         <h1 className="text-3xl sm:text-5xl font-serif text-ink-slate">
-          Kashmir Travel Guide
+          <UiText k="journalTitle" />
         </h1>
         <p className="text-sm sm:text-base text-muted-slate leading-relaxed">
-          Fact-checked guidance written by our Srinagar operations desk—covering seasonal timing, official Gondola booking steps, union cab zones, and offbeat valleys.
+          <UiText k="journalSubtitle" />
         </p>
       </div>
 

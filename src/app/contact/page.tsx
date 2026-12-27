@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { MapPin, Navigation, Phone } from "lucide-react";
 import { BUSINESS_INFO } from "@/data/business";
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
+import { UiText } from "@/components/home/TranslatedHeading";
 import { ContactEnquiryClient } from "@/components/enquiry/ContactEnquiryClient";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { buildWebPageSchema } from "@/data/seo";
@@ -37,10 +38,10 @@ export default function ContactPage() {
             Humhama, Srinagar &bull; Near International Airport
           </p>
           <h1 className="text-3xl sm:text-5xl font-serif text-ink-slate">
-            Contact Yaari Holidays
+            <UiText k="contactTitle" />
           </h1>
           <p className="text-sm sm:text-base text-muted-slate leading-relaxed">
-            Call our Owner or Sales &amp; Marketing Manager directly, get directions to our Humhama office, or build a formatted WhatsApp enquiry below.
+            <UiText k="contactSubtitle" />
           </p>
         </div>
 

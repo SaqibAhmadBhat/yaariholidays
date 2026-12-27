@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { KASHMIR_EXPERIENCES } from "@/data/experiences";
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
+import { UiText } from "@/components/home/TranslatedHeading";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { buildWebPageSchema } from "@/data/seo";
 
@@ -37,10 +38,10 @@ export default function ExperiencesPage() {
             Authentic Kashmiri Moments
           </p>
           <h1 className="text-3xl sm:text-5xl font-serif text-ink-slate">
-            Signature Kashmir Experiences
+            <UiText k="experiencesTitle" />
           </h1>
           <p className="text-sm sm:text-base text-muted-slate leading-relaxed">
-            From unhurried mornings on Nigeen Lake to high-altitude passes, discover the moments our Srinagar team weaves into bespoke itineraries.
+            <UiText k="experiencesSubtitle" />
           </p>
         </div>
 

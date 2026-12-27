@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Navigation } from "lucide-react";
 import { KashmirInteractiveMap } from "@/components/map/KashmirInteractiveMap";
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
+import { UiText } from "@/components/home/TranslatedHeading";
 import { BUSINESS_INFO } from "@/data/business";
 import { DESTINATIONS } from "@/data/destinations";
 
@@ -28,10 +29,10 @@ export default function KashmirMapPage() {
             Spatial Discovery &amp; Route Planning
           </p>
           <h1 className="text-3xl sm:text-5xl font-serif text-ink-slate">
-            Interactive Kashmir Map
+            <UiText k="mapTitle" />
           </h1>
           <p className="text-sm sm:text-base text-muted-slate leading-relaxed">
-            Click any destination marker or valley pill to preview photographs, altitude, realistic driving times from Srinagar, and Google Maps directions—including our Humhama head office pin.
+            <UiText k="mapSubtitle" />
           </p>
         </div>
         <a
@@ -41,7 +42,7 @@ export default function KashmirMapPage() {
           className="inline-flex items-center gap-2 rounded-full bg-royal-navy px-5 py-2.5 text-sm font-medium text-snow-white hover:bg-kashmir-blue self-start"
         >
           <Navigation className="h-4 w-4" aria-hidden="true" />
-          <span>Directions to Srinagar Office</span>
+          <span><UiText k="directions" /></span>
         </a>
       </div>
 

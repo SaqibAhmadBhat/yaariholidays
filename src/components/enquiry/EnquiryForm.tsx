@@ -16,6 +16,7 @@ import {
 import { BUSINESS_INFO, buildWhatsAppLink } from "@/data/business";
 import { DESTINATIONS } from "@/data/destinations";
 import { TOUR_PACKAGES } from "@/data/packages";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 const whatsappEnquirySchema = z.object({
   customerName: z.string().trim().min(2, "Please enter your full name"),
@@ -82,6 +83,7 @@ export function EnquiryForm({
   defaultSpecialRequirements = "",
   compact = false,
 }: EnquiryFormProps) {
+  const { t, ui } = useLanguage();
   const [previewMessage, setPreviewMessage] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -171,7 +173,7 @@ export function EnquiryForm({
               className="inline-flex items-center gap-2 rounded-full bg-chinar-green px-6 py-3 text-sm font-semibold text-snow-white hover:bg-chinar-green/90 transition-colors"
             >
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
-              <span>Open in WhatsApp</span>
+              <span>{ui.formOpenWaBtn}</span>
             </a>
           ) : (
             <a
@@ -179,7 +181,7 @@ export function EnquiryForm({
               className="inline-flex items-center gap-2 rounded-full bg-royal-navy px-6 py-3 text-sm font-semibold text-snow-white hover:bg-kashmir-blue transition-colors"
             >
               <Phone className="h-4 w-4" aria-hidden="true" />
-              <span>Call {BUSINESS_INFO.founder.phone}</span>
+              <span>{t.sections.callNow} {BUSINESS_INFO.founder.phone}</span>
             </a>
           )}
 
@@ -193,7 +195,7 @@ export function EnquiryForm({
             ) : (
               <Copy className="h-4 w-4 text-kashmir-blue" aria-hidden="true" />
             )}
-            <span>{copied ? "Copied Enquiry Text" : "Copy Message"}</span>
+            <span>{copied ? "Copied Enquiry Text" : ui.formCopyBtn}</span>
           </button>
 
           <a
@@ -236,7 +238,7 @@ export function EnquiryForm({
       <div className={`grid grid-cols-1 ${compact ? "sm:grid-cols-2" : "md:grid-cols-2"} gap-4`}>
         <label className="block">
           <span className="block text-xs font-semibold text-ink-slate mb-1">
-            Customer Name <span className="text-logo-crimson">*</span>
+            {ui.formFullName} <span className="text-logo-crimson">*</span>
           </span>
           <input
             type="text"
@@ -251,7 +253,7 @@ export function EnquiryForm({
 
         <label className="block">
           <span className="block text-xs font-semibold text-ink-slate mb-1">
-            Mobile Number <span className="text-logo-crimson">*</span>
+            {ui.formMobile} <span className="text-logo-crimson">*</span>
           </span>
           <input
             type="tel"
@@ -266,7 +268,7 @@ export function EnquiryForm({
 
         <label className="block">
           <span className="block text-xs font-semibold text-ink-slate mb-1">
-            Arrival Date <span className="text-logo-crimson">*</span>
+            {ui.formArrival} <span className="text-logo-crimson">*</span>
           </span>
           <input
             type="date"
@@ -280,7 +282,7 @@ export function EnquiryForm({
 
         <label className="block">
           <span className="block text-xs font-semibold text-ink-slate mb-1">
-            Departure Date <span className="text-logo-crimson">*</span>
+            {ui.formDeparture} <span className="text-logo-crimson">*</span>
           </span>
           <input
             type="date"
@@ -294,7 +296,7 @@ export function EnquiryForm({
 
         <label className="block">
           <span className="block text-xs font-semibold text-ink-slate mb-1">
-            Number of Adults <span className="text-logo-crimson">*</span>
+            {ui.formAdults} <span className="text-logo-crimson">*</span>
           </span>
           <input
             type="number"
@@ -310,7 +312,7 @@ export function EnquiryForm({
 
         <label className="block">
           <span className="block text-xs font-semibold text-ink-slate mb-1">
-            Number of Children
+            {ui.formChildren}
           </span>
           <input
             type="number"
@@ -362,7 +364,7 @@ export function EnquiryForm({
 
         <label className="block">
           <span className="block text-xs font-semibold text-ink-slate mb-1">
-            Hotel Category <span className="text-logo-crimson">*</span>
+            {ui.formHotel} <span className="text-logo-crimson">*</span>
           </span>
           <select
             {...register("hotelCategory")}
@@ -378,7 +380,7 @@ export function EnquiryForm({
 
         <label className="block">
           <span className="block text-xs font-semibold text-ink-slate mb-1">
-            Transportation Preference <span className="text-logo-crimson">*</span>
+            {ui.formTransport} <span className="text-logo-crimson">*</span>
           </span>
           <select
             {...register("transportationPreference")}
@@ -395,7 +397,7 @@ export function EnquiryForm({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <label className="block">
           <span className="block text-xs font-semibold text-ink-slate mb-1">
-            Optional Budget
+            {ui.formBudget}
           </span>
           <input
             type="text"
@@ -407,7 +409,7 @@ export function EnquiryForm({
 
         <label className="block">
           <span className="block text-xs font-semibold text-ink-slate mb-1">
-            Special Requirements
+            {ui.formRequirements}
           </span>
           <input
             type="text"
@@ -424,7 +426,7 @@ export function EnquiryForm({
           className="inline-flex items-center gap-2 rounded-full bg-royal-navy px-6 py-3 text-sm font-semibold text-snow-white hover:bg-kashmir-blue transition-colors"
         >
           <Eye className="h-4 w-4" aria-hidden="true" />
-          <span>Review WhatsApp Enquiry</span>
+          <span>{ui.formReviewBtn}</span>
         </button>
 
         <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -433,7 +435,7 @@ export function EnquiryForm({
             className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-warm-ivory px-3.5 py-2.5 font-medium text-ink-slate hover:border-kashmir-blue"
           >
             <Phone className="h-3.5 w-3.5 text-kashmir-blue" aria-hidden="true" />
-            <span>Call Owner {BUSINESS_INFO.founder.phone}</span>
+            <span>{t.sections.callNow} {BUSINESS_INFO.founder.phone}</span>
           </a>
           <a
             href={BUSINESS_INFO.salesManager.telHrefs[0]}

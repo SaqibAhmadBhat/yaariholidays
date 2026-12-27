@@ -7,11 +7,13 @@ import {
   type LanguageMeta,
   type TranslationStrings,
 } from "@/data/translations";
+import { UI_PACKS, type UiLanguagePack } from "@/data/translations-ui";
 
 interface LanguageContextValue {
   languageCode: string;
   currentLanguage: LanguageMeta;
   t: TranslationStrings;
+  ui: UiLanguagePack;
   setLanguageCode: (code: string) => void;
 }
 
@@ -54,10 +56,11 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   };
 
   const t = TRANSLATIONS[currentLanguage.code] ?? TRANSLATIONS.en!;
+  const ui = UI_PACKS[currentLanguage.code] ?? UI_PACKS.en!;
 
   return (
     <LanguageContext.Provider
-      value={{ languageCode: currentLanguage.code, currentLanguage, t, setLanguageCode }}
+      value={{ languageCode: currentLanguage.code, currentLanguage, t, ui, setLanguageCode }}
     >
       {children}
     </LanguageContext.Provider>

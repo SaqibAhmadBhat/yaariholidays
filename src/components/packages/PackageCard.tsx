@@ -7,10 +7,12 @@ import { Bookmark, Scale, ArrowRight } from "lucide-react";
 import type { TourPackage } from "@/types";
 import { BUSINESS_INFO } from "@/data/business";
 import { useSavedTrips } from "@/components/providers/SavedTripsProvider";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 export function PackageCard({ pkg }: { pkg: TourPackage }) {
   const { savedPackageSlugs, compareSlugs, toggleSavePackage, toggleComparePackage, isHydrated } =
     useSavedTrips();
+  const { t, ui } = useLanguage();
 
   const isSaved = isHydrated && savedPackageSlugs.includes(pkg.slug);
   const isCompared = isHydrated && compareSlugs.includes(pkg.slug);
@@ -58,7 +60,7 @@ export function PackageCard({ pkg }: { pkg: TourPackage }) {
         </div>
 
         <span className="absolute bottom-3 left-3 rounded-full bg-deep-navy/85 backdrop-blur-sm px-3 py-1 text-xs font-medium text-snow-white">
-          {pkg.days} Days / {pkg.nights} Nights
+          {pkg.days} {ui.days} / {pkg.nights} {ui.nights}
         </span>
       </div>
 
@@ -66,7 +68,7 @@ export function PackageCard({ pkg }: { pkg: TourPackage }) {
         <div>
           <div className="flex items-center justify-between gap-2 text-xs font-semibold uppercase tracking-wider text-chinar-green">
             <span>{pkg.category}</span>
-            <span className="text-muted-slate font-normal normal-case">{pkg.difficulty} Pace</span>
+            <span className="text-muted-slate font-normal normal-case">{pkg.difficulty} {ui.pace}</span>
           </div>
           <h3 className="text-xl font-serif text-ink-slate mt-1.5">
             <Link href={`/packages/${pkg.slug}`} className="hover:text-kashmir-blue transition-colors">
@@ -83,16 +85,16 @@ export function PackageCard({ pkg }: { pkg: TourPackage }) {
 
         <div className="pt-3 border-t border-hairline flex items-center justify-between gap-3">
           <div>
-            <p className="text-xs text-muted-slate">Suggested Itinerary</p>
+            <p className="text-xs text-muted-slate">{ui.suggestedItinerary}</p>
             <p className="text-xs sm:text-sm font-semibold text-royal-navy">
-              {BUSINESS_INFO.priceDisclaimer}
+              {t.sections.requestQuote || BUSINESS_INFO.priceDisclaimer}
             </p>
           </div>
           <Link
             href={`/packages/${pkg.slug}`}
             className="inline-flex items-center gap-1.5 rounded-full bg-warm-ivory border border-hairline px-4 py-2 text-xs font-semibold text-ink-slate hover:border-kashmir-blue hover:text-kashmir-blue transition-colors"
           >
-            <span>View Details</span>
+            <span>{ui.viewDetails}</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>

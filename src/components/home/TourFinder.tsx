@@ -38,7 +38,7 @@ const STYLES = [
 ];
 
 export function TourFinder() {
-  const { t } = useLanguage();
+  const { t, ui } = useLanguage();
   const [destination, setDestination] = useState("all");
   const [month, setMonth] = useState("April");
   const [duration, setDuration] = useState("all");
@@ -85,7 +85,7 @@ export function TourFinder() {
             className="text-sm font-medium text-kashmir-blue hover:underline inline-flex items-center gap-1"
           >
             <Compass className="h-4 w-4" aria-hidden="true" />
-            <span>Need a day-by-day custom route? Open Smart Planner</span>
+            <span>{ui.openPlanner}</span>
           </Link>
         </div>
 
@@ -109,7 +109,7 @@ export function TourFinder() {
               }}
               className="w-full rounded-lg border border-hairline bg-warm-ivory/60 px-3 py-2.5 text-sm text-ink-slate"
             >
-              <option value="all">All Kashmir Valleys</option>
+              <option value="all">{ui.allValleys}</option>
               {DESTINATIONS.map((d) => (
                 <option key={d.slug} value={d.slug}>
                   {d.name}
@@ -153,7 +153,7 @@ export function TourFinder() {
             >
               {DURATIONS.map((d) => (
                 <option key={d.value} value={d.value}>
-                  {d.label}
+                  {d.value === "all" ? ui.anyDuration : d.label}
                 </option>
               ))}
             </select>
@@ -191,7 +191,7 @@ export function TourFinder() {
             >
               {STYLES.map((s) => (
                 <option key={s} value={s}>
-                  {s}
+                  {s === "All Styles" ? ui.allStyles : s}
                 </option>
               ))}
             </select>
@@ -212,7 +212,7 @@ export function TourFinder() {
               />
               <button
                 type="submit"
-                aria-label="Search matching Kashmir itineraries"
+                aria-label={ui.findItineraries}
                 className="inline-flex shrink-0 items-center justify-center rounded-lg bg-royal-navy px-3.5 py-2.5 text-snow-white hover:bg-kashmir-blue transition-colors"
               >
                 <Search className="h-4 w-4" />
@@ -234,7 +234,7 @@ export function TourFinder() {
               href={`/packages?month=${encodeURIComponent(month)}`}
               className="text-xs font-semibold text-kashmir-blue hover:underline"
             >
-              Browse all packages &rarr;
+              {ui.viewAllPackages} &rarr;
             </Link>
           </div>
 
@@ -275,7 +275,7 @@ export function TourFinder() {
                   <div className="p-4 flex-1 flex flex-col justify-between">
                     <div>
                       <p className="text-xs font-semibold text-chinar-green uppercase tracking-wider">
-                        {pkg.days} Days / {pkg.nights} Nights • {pkg.category}
+                        {pkg.days} {ui.days} / {pkg.nights} {ui.nights} • {pkg.category}
                       </p>
                       <h3 className="font-serif text-lg text-ink-slate mt-1 group-hover:text-kashmir-blue transition-colors">
                         {pkg.title}
@@ -285,7 +285,7 @@ export function TourFinder() {
                       </p>
                     </div>
                     <p className="mt-3 pt-2.5 border-t border-hairline text-xs font-medium text-royal-navy">
-                      {BUSINESS_INFO.priceDisclaimer}
+                      {t.sections.requestQuote || BUSINESS_INFO.priceDisclaimer}
                     </p>
                   </div>
                 </Link>

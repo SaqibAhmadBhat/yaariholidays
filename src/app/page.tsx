@@ -15,7 +15,7 @@ import { TourFinder } from "@/components/home/TourFinder";
 import { SeasonalGuide } from "@/components/home/SeasonalGuide";
 import { PackageCard } from "@/components/packages/PackageCard";
 import { FaqAccordion } from "@/components/home/FaqAccordion";
-import { TranslatedSectionHeading } from "@/components/home/TranslatedHeading";
+import { TranslatedSectionHeading, UiText } from "@/components/home/TranslatedHeading";
 import { EnquiryForm } from "@/components/enquiry/EnquiryForm";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { TOUR_PACKAGES } from "@/data/packages";
@@ -79,7 +79,7 @@ export default function HomePage() {
               href="/packages"
               className="inline-flex items-center gap-2 rounded-full border border-hairline bg-warm-ivory px-5 py-2.5 text-sm font-medium text-ink-slate hover:border-kashmir-blue self-start md:self-auto"
             >
-              <span>View All Packages</span>
+              <span><UiText k="viewAllPackages" /></span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
@@ -111,13 +111,13 @@ export default function HomePage() {
                 className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-warm-ivory px-4 py-2.5 text-sm font-medium text-ink-slate hover:border-kashmir-blue"
               >
                 <MapPin className="h-4 w-4 text-logo-crimson" aria-hidden="true" />
-                <span>Interactive Map</span>
+                <span><UiText k="interactiveMap" /></span>
               </Link>
               <Link
                 href="/destinations"
                 className="inline-flex items-center gap-1.5 rounded-full bg-royal-navy px-5 py-2.5 text-sm font-medium text-snow-white hover:bg-kashmir-blue"
               >
-                <span>All 18 Destinations</span>
+                <span><UiText k="allDestinations" /></span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
@@ -223,7 +223,7 @@ export default function HomePage() {
               href="/services"
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-kashmir-blue hover:underline"
             >
-              <span>Explore all services</span>
+              <span><UiText k="exploreAllServices" /></span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
@@ -342,7 +342,7 @@ export default function HomePage() {
                 className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-warm-ivory px-4 py-2.5 text-xs font-semibold text-ink-slate hover:border-kashmir-blue"
               >
                 <Navigation className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Get Directions</span>
+                <span><UiText k="directions" /></span>
               </a>
             </div>
           </div>
@@ -366,7 +366,7 @@ export default function HomePage() {
               href="/journal"
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-kashmir-blue hover:underline"
             >
-              <span>Read all 15 guides</span>
+              <span><UiText k="readAllGuides" /></span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
@@ -400,7 +400,7 @@ export default function HomePage() {
                     </p>
                   </div>
                   <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-royal-navy">
-                    Read article <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    <UiText k="readGuide" /> <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
                 </div>
               </Link>

@@ -1,10 +1,14 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
 import { MapPin, Phone, Navigation } from "lucide-react";
 import { BUSINESS_INFO } from "@/data/business";
-import { FOOTER_LEGAL_LINKS } from "@/data/navigation";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 export function Footer() {
+  const { t, ui } = useLanguage();
+
   return (
     <footer className="border-t border-hairline bg-deep-navy text-snow-white pb-24 md:pb-0">
       <div className="editorial-container py-14 lg:py-16">
@@ -21,7 +25,7 @@ export function Footer() {
               />
             </div>
             <p className="text-sm text-warm-ivory/85 leading-relaxed max-w-sm">
-              Srinagar-based Kashmir travel specialists near Srinagar International Airport. Thoughtfully paced holidays led directly by{" "}
+              {ui.footerTagline} Led directly by{" "}
               <strong className="font-semibold text-snow-white">{BUSINESS_INFO.founder.name}</strong> and{" "}
               <strong className="font-semibold text-snow-white">{BUSINESS_INFO.salesManager.name}</strong>.
             </p>
@@ -38,7 +42,7 @@ export function Footer() {
                   className="inline-flex items-center gap-1.5 rounded-full border border-snow-white/25 px-3.5 py-2 text-xs font-medium text-snow-white hover:bg-snow-white/10 transition-colors"
                 >
                   <Navigation className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Google Maps Directions</span>
+                  <span>{ui.directions}</span>
                 </a>
                 <a
                   href={BUSINESS_INFO.maps.shortUrl}
@@ -46,7 +50,7 @@ export function Footer() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 rounded-full border border-snow-white/25 px-3.5 py-2 text-xs font-medium text-snow-white hover:bg-snow-white/10 transition-colors"
                 >
-                  <span>View Office Pin</span>
+                  <span>{ui.officePin}</span>
                 </a>
               </div>
             </div>
@@ -55,39 +59,39 @@ export function Footer() {
           {/* Explore Links */}
           <div className="lg:col-span-2 space-y-3">
             <h2 className="font-sans text-xs uppercase tracking-wider font-semibold text-warm-ivory/70">
-              Explore Kashmir
+              {ui.footerExplore}
             </h2>
             <ul className="space-y-2 text-sm text-warm-ivory/90">
-              <li><Link href="/destinations" className="hover:text-snow-white hover:underline">All 18 Destinations</Link></li>
+              <li><Link href="/destinations" className="hover:text-snow-white hover:underline">{ui.allDestinations}</Link></li>
               <li><Link href="/destinations/srinagar" className="hover:text-snow-white hover:underline">Srinagar</Link></li>
               <li><Link href="/destinations/gulmarg" className="hover:text-snow-white hover:underline">Gulmarg</Link></li>
               <li><Link href="/destinations/pahalgam" className="hover:text-snow-white hover:underline">Pahalgam</Link></li>
               <li><Link href="/destinations/sonamarg" className="hover:text-snow-white hover:underline">Sonamarg</Link></li>
               <li><Link href="/destinations/gurez-valley" className="hover:text-snow-white hover:underline">Gurez Valley</Link></li>
-              <li><Link href="/map" className="hover:text-snow-white hover:underline">Interactive Map</Link></li>
+              <li><Link href="/map" className="hover:text-snow-white hover:underline">{ui.interactiveMap}</Link></li>
             </ul>
           </div>
 
           {/* Packages & Planning */}
           <div className="lg:col-span-3 space-y-3">
             <h2 className="font-sans text-xs uppercase tracking-wider font-semibold text-warm-ivory/70">
-              Packages &amp; Services
+              {ui.footerPackages}
             </h2>
             <ul className="space-y-2 text-sm text-warm-ivory/90">
-              <li><Link href="/packages" className="hover:text-snow-white hover:underline">Kashmir Tour Packages</Link></li>
+              <li><Link href="/packages" className="hover:text-snow-white hover:underline">{ui.packagesTitle}</Link></li>
               <li><Link href="/packages?category=Family" className="hover:text-snow-white hover:underline">Family Holidays</Link></li>
               <li><Link href="/packages?category=Honeymoon" className="hover:text-snow-white hover:underline">Honeymoon Packages</Link></li>
               <li><Link href="/packages?category=Winter" className="hover:text-snow-white hover:underline">Winter Snow Packages</Link></li>
-              <li><Link href="/plan-my-trip" className="hover:text-snow-white hover:underline">Plan My Trip</Link></li>
-              <li><Link href="/services" className="hover:text-snow-white hover:underline">Services</Link></li>
-              <li><Link href="/journal" className="hover:text-snow-white hover:underline">Travel Guide</Link></li>
+              <li><Link href="/plan-my-trip" className="hover:text-snow-white hover:underline">{t.nav.planMyTrip}</Link></li>
+              <li><Link href="/services" className="hover:text-snow-white hover:underline">{t.nav.services}</Link></li>
+              <li><Link href="/journal" className="hover:text-snow-white hover:underline">{t.nav.journal}</Link></li>
             </ul>
           </div>
 
           {/* Direct Local Contacts */}
           <div className="lg:col-span-3 space-y-3">
             <h2 className="font-sans text-xs uppercase tracking-wider font-semibold text-warm-ivory/70">
-              Speak With Our Srinagar Team
+              {ui.footerContact}
             </h2>
             <div className="space-y-3 text-sm text-warm-ivory/90">
               <div>
@@ -125,11 +129,12 @@ export function Footer() {
         <div className="mt-12 pt-6 border-t border-snow-white/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-warm-ivory/75">
           <p>&copy; {new Date().getFullYear()} {BUSINESS_INFO.name}. All rights reserved. Humhama, Srinagar, Jammu &amp; Kashmir.</p>
           <div className="flex flex-wrap items-center gap-5">
-            {FOOTER_LEGAL_LINKS.map((l) => (
-              <Link key={l.href} href={l.href} className="hover:text-snow-white">
-                {l.label}
-              </Link>
-            ))}
+            <Link href="/privacy" className="hover:text-snow-white">{ui.privacy}</Link>
+            <Link href="/terms" className="hover:text-snow-white">{ui.terms}</Link>
+            <Link href="/cancellation-refund" className="hover:text-snow-white">{ui.refund}</Link>
+            <a href={BUSINESS_INFO.maps.directionsUrl} target="_blank" rel="noopener noreferrer" className="hover:text-snow-white">
+              {ui.directions}
+            </a>
           </div>
         </div>
       </div>

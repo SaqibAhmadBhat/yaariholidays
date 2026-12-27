@@ -52,7 +52,7 @@ test.describe("Yaari Holidays Static Export E2E & Visual Audit", () => {
       })
     ).toBeVisible();
 
-    // Language Switcher: verify 20 languages and live switch to Hindi & Urdu RTL
+    // Language Switcher: verify 20 languages, persistence across routes, and RTL Urdu support
     const langBox = page.getByRole("listbox", { name: "Select display language" });
     await page.getByRole("button", { name: /Language: English/i }).click();
     await expect(langBox.getByRole("option")).toHaveCount(20);
@@ -60,13 +60,22 @@ test.describe("Yaari Holidays Static Export E2E & Visual Audit", () => {
     await expect(
       page.getByRole("heading", { name: "कश्मीर, आपके अंदाज़ में।", level: 1 })
     ).toBeVisible();
-    // Switch to Urdu to verify RTL support then back to English
+    // Verify Hindi persists across routes (/packages H1 & footer also translate)
+    await page.goto("/packages", { waitUntil: "load" });
+    await expect(
+      page.getByRole("heading", { name: "कश्मीर टूर पैकेज", level: 1 })
+    ).toBeVisible();
+    // Switch to Urdu to verify RTL + Packages heading then reset back to English
     await page.getByRole("button", { name: /भाषा: Hindi/i }).click();
     await langBox.getByRole("option", { name: /Urdu/i }).click();
     expect(await page.evaluate(() => document.documentElement.dir)).toBe("rtl");
+    await expect(
+      page.getByRole("heading", { name: "کشمیر ٹور پیکجز", level: 1 })
+    ).toBeVisible();
     await page.getByRole("button", { name: /زبان: Urdu/i }).click();
     await langBox.getByRole("option", { name: /English/i }).click();
     expect(await page.evaluate(() => document.documentElement.dir)).toBe("ltr");
+    await page.goto("/", { waitUntil: "load" });
 
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, "home-desktop-1440.png"),
@@ -199,11 +208,11 @@ test.describe("Yaari Holidays Static Export E2E & Visual Audit", () => {
 
     // WhatsApp-First Enquiry Builder on Contact page (zero localStorage PII, review before send)
     await page.goto("/contact", { waitUntil: "load" });
-    await page.getByLabel(/Customer Name/i).fill("Zoya Khan");
-    await page.getByLabel(/Mobile Number/i).fill("+91 9810098765");
+    await page.getByLabel(/Full Name/i).fill("Zoya Khan");
+    await page.getByLabel(/Mobile \/ WhatsApp Number/i).fill("+91 9810098765");
     await page.getByLabel(/Arrival Date/i).fill("2027-05-10");
     await page.getByLabel(/Departure Date/i).fill("2027-05-16");
-    await page.getByRole("button", { name: /Review WhatsApp Enquiry/i }).click();
+    await page.getByRole("button", { name: /Review WhatsApp Message/i }).click();
 
     await expect(page.getByRole("heading", { name: "Your Prepared Enquiry Message" })).toBeVisible();
     const previewVal = await page.getByLabel("Editable WhatsApp enquiry message").inputValue();

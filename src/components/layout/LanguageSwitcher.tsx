@@ -6,7 +6,7 @@ import { SUPPORTED_LANGUAGES } from "@/data/translations";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 
 export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
-  const { languageCode, currentLanguage, t, setLanguageCode } = useLanguage();
+  const { languageCode, currentLanguage, t, ui, setLanguageCode } = useLanguage();
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
@@ -14,16 +14,16 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
     };
-    const onMouseDown = (e: MouseEvent) => {
+    const onPointerDown = (e: PointerEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setOpen(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
-    window.addEventListener("mousedown", onMouseDown);
+    window.addEventListener("pointerdown", onPointerDown);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("mousedown", onMouseDown);
+      window.removeEventListener("pointerdown", onPointerDown);
     };
   }, []);
 
@@ -48,12 +48,38 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
       </button>
 
       {open && (
-        <div
-          role="listbox"
-          aria-label="Select display language"
-          className="fixed sm:absolute inset-x-3 sm:inset-x-auto sm:end-0 top-[96px] sm:top-full sm:mt-2 w-auto sm:w-[440px] rounded-2xl border border-hairline bg-snow-white shadow-xl p-4 z-[60] max-h-[75vh] overflow-y-auto"
-        >
-          <div className="space-y-4">
+        <>
+          <div
+            className="fixed inset-0 z-[55] bg-deep-navy/25 sm:hidden"
+            aria-hidden="true"
+            onClick={() => setOpen(false)}
+          />
+          <div
+            role="listbox"
+            aria-label="Select display language"
+            className="fixed inset-x-3 top-[86px] sm:inset-x-auto sm:absolute sm:end-0 sm:top-full sm:mt-2 w-auto sm:w-[440px] rounded-2xl border border-hairline bg-snow-white shadow-2xl p-4 z-[60] max-h-[75dvh] overflow-y-auto"
+          >
+            <div className="mb-3 pb-2.5 border-b border-hairline flex items-center justify-between gap-2 text-xs">
+              <span className="text-muted-slate">
+                {ui.activeLabel}:{" "}
+                <strong className="text-ink-slate font-semibold">
+                  {currentLanguage.nativeName}
+                </strong>
+              </span>
+              {languageCode !== "en" && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLanguageCode("en");
+                    setOpen(false);
+                  }}
+                  className="rounded-full border border-hairline bg-warm-ivory px-2.5 py-1 text-[11px] font-semibold text-kashmir-blue hover:border-kashmir-blue"
+                >
+                  {ui.resetEnglish}
+                </button>
+              )}
+            </div>
+            <div className="space-y-4">
             <div>
               <p className="text-[11px] uppercase tracking-wider font-semibold text-chinar-green mb-2 px-1">
                 {t.languageMenu.indianHeading} ({indianLanguages.length})
@@ -122,7 +148,8 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
               </div>
             </div>
           </div>
-        </div>
+          </div>
+        </>
       )}
     </div>
   );

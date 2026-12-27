@@ -7,7 +7,7 @@ import { BUSINESS_INFO, buildWhatsAppLink } from "@/data/business";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 
 export function FloatingContactBar() {
-  const { t } = useLanguage();
+  const { t, ui } = useLanguage();
   const quickWaLink = buildWhatsAppLink(
     "Hello Yaari Holidays, I would like to enquire about a Kashmir holiday itinerary."
   );
@@ -25,7 +25,7 @@ export function FloatingContactBar() {
             className="inline-flex items-center gap-2 rounded-full bg-chinar-green px-4 py-3 text-xs font-semibold text-snow-white shadow-lg hover:bg-chinar-green/90 transition-colors border border-snow-white/20"
           >
             <MessageCircle className="h-4 w-4" aria-hidden="true" />
-            <span>WhatsApp Enquiry</span>
+            <span>{ui.whatsappEnquiry}</span>
           </a>
         ) : (
           <Link
@@ -34,7 +34,7 @@ export function FloatingContactBar() {
             className="inline-flex items-center gap-2 rounded-full bg-royal-navy px-4 py-3 text-xs font-semibold text-snow-white shadow-lg hover:bg-kashmir-blue transition-colors border border-snow-white/20"
           >
             <MessageCircle className="h-4 w-4 text-logo-crimson" aria-hidden="true" />
-            <span>Quick Enquiry</span>
+            <span>{t.sections.enquireNow}</span>
           </Link>
         )}
       </div>

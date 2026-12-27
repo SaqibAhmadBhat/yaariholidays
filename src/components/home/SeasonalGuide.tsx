@@ -16,7 +16,13 @@ const SEASON_ICONS: Record<SeasonKey, React.ComponentType<{ className?: string }
 };
 
 export function SeasonalGuide() {
-  const { t } = useLanguage();
+  const { t, ui } = useLanguage();
+  const seasonLabelMap: Record<SeasonKey, string> = {
+    spring: ui.spring,
+    summer: ui.summer,
+    autumn: ui.autumn,
+    winter: ui.winter,
+  };
   const [selected, setSelected] = useState<SeasonKey>("spring");
   const current =
     SEASONAL_GUIDE_DATA.find((s) => s.key === selected) ?? SEASONAL_GUIDE_DATA[0]!;
@@ -55,7 +61,7 @@ export function SeasonalGuide() {
                   }`}
                 >
                   <Icon className="h-4 w-4" aria-hidden="true" />
-                  <span>{season.name}</span>
+                  <span>{seasonLabelMap[season.key]}</span>
                 </button>
               );
             })}

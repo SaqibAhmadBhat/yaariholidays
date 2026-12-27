@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, Info } from "lucide-react";
 import { TRAVEL_SERVICES } from "@/data/services";
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
+import { UiText } from "@/components/home/TranslatedHeading";
 import { EnquiryForm } from "@/components/enquiry/EnquiryForm";
 import { IndicativeRatesSection } from "@/components/shared/IndicativeRatesSection";
 import { JsonLd } from "@/components/shared/JsonLd";
@@ -38,10 +39,10 @@ export default function ServicesPage() {
             Modular Kashmir Ground Arrangements
           </p>
           <h1 className="text-3xl sm:text-5xl font-serif text-ink-slate">
-            Travel Services &amp; Ground Support
+            <UiText k="servicesTitle" />
           </h1>
           <p className="text-sm sm:text-base text-muted-slate leading-relaxed">
-            Whether you need end-to-end holiday planning or specific local assistance—such as Humhama/Srinagar airport pickups, private chauffeur cabs, or Nigeen Lake houseboat reservations—every service below is handled as an enquiry option with honest confirmation.
+            <UiText k="servicesSubtitle" />
           </p>
         </div>
 

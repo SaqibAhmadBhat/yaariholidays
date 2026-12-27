@@ -24,7 +24,7 @@ import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 export function Header() {
   const pathname = usePathname();
   const { savedPackageSlugs, savedPlans, isHydrated } = useSavedTrips();
-  const { t } = useLanguage();
+  const { t, ui } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeMega, setActiveMega] = useState<"packages" | "destinations" | null>(null);
 
@@ -59,7 +59,7 @@ export function Header() {
 
   return (
     <header
-      className="sticky top-0 z-50 border-b border-hairline bg-snow-white/95 backdrop-blur-md"
+      className="sticky top-0 z-50 border-b border-hairline bg-snow-white/98 shadow-[0_1px_0_rgba(14,40,89,0.06)]"
       onMouseLeave={() => setActiveMega(null)}
     >
       {/* Utility contact bar */}
@@ -68,7 +68,7 @@ export function Header() {
           <div className="flex items-center gap-2 min-w-0">
             <span className="inline-flex items-center gap-1.5 truncate">
               <MapPin className="h-3.5 w-3.5 shrink-0 text-logo-crimson" aria-hidden="true" />
-              <span className="truncate">Humhama, Near Srinagar Airport</span>
+              <span className="truncate">{ui.utilityLocation}</span>
             </span>
           </div>
           <div className="flex items-center gap-3 sm:gap-4 shrink-0">
@@ -202,7 +202,7 @@ export function Header() {
                   Kashmir Holiday Collections
                 </h2>
                 <Link href="/packages" className="text-sm font-medium text-kashmir-blue hover:underline">
-                  View all packages &rarr;
+                  {ui.viewAllPackages} &rarr;
                 </Link>
               </div>
               <div className="grid grid-cols-3 gap-3">
@@ -235,13 +235,13 @@ export function Header() {
                   href="/plan-my-trip"
                   className="inline-flex items-center rounded-full bg-royal-navy px-4 py-2 text-xs font-medium text-snow-white hover:bg-kashmir-blue"
                 >
-                  Open Smart Trip Planner
+                  {t.nav.planMyTrip}
                 </Link>
                 <Link
                   href="/map"
                   className="inline-flex items-center rounded-full border border-hairline bg-snow-white px-4 py-2 text-xs font-medium text-ink-slate hover:border-kashmir-blue"
                 >
-                  Explore Kashmir Map
+                  {ui.interactiveMap}
                 </Link>
               </div>
             </div>
@@ -283,10 +283,10 @@ export function Header() {
               </span>
               <div className="flex items-center gap-4 text-sm font-medium">
                 <Link href="/map" className="text-chinar-green hover:underline">
-                  Interactive Kashmir Map
+                  {ui.interactiveMap}
                 </Link>
                 <Link href="/destinations" className="text-kashmir-blue hover:underline">
-                  All 18 Destinations &rarr;
+                  {ui.allDestinations} &rarr;
                 </Link>
               </div>
             </div>
@@ -302,7 +302,7 @@ export function Header() {
               { href: "/", label: t.nav.home },
               { href: "/packages", label: t.nav.packages },
               { href: "/destinations", label: t.nav.destinations },
-              { href: "/map", label: "Interactive Kashmir Map" },
+              { href: "/map", label: ui.interactiveMap },
               { href: "/experiences", label: t.nav.experiences },
               { href: "/services", label: t.nav.services },
               { href: "/journal", label: t.nav.journal },

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SmartTripPlanner } from "@/components/planner/SmartTripPlanner";
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
+import { UiText } from "@/components/home/TranslatedHeading";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { buildWebPageSchema } from "@/data/seo";
 
@@ -35,10 +36,10 @@ export default function PlanMyTripPage() {
             10-Step Deterministic Kashmir Route Engine
           </p>
           <h1 className="text-3xl sm:text-5xl font-serif text-ink-slate">
-            Plan Your Kashmir Holiday
+            <UiText k="plannerTitle" />
           </h1>
           <p className="text-sm sm:text-base text-muted-slate leading-relaxed">
-            Build a suggested itinerary tailored to your arrival timing, group size, seasonal road access, and stay preferences—then export as PDF or review a formatted WhatsApp quotation request.
+            <UiText k="plannerSubtitle" />
           </p>
         </div>
 

@@ -4,6 +4,7 @@ import Image from "next/image";
 import { MapPin, ArrowRight } from "lucide-react";
 import { DESTINATIONS } from "@/data/destinations";
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
+import { UiText } from "@/components/home/TranslatedHeading";
 
 export const metadata: Metadata = {
   title: "18 Kashmir Destinations Guide | Lakes, Valleys & Offbeat Passes",
@@ -28,10 +29,10 @@ export default function DestinationsIndexPage() {
               18 Verified Valley Guides
             </p>
             <h1 className="text-3xl sm:text-5xl font-serif text-ink-slate mt-1">
-              Kashmir Destinations
+              <UiText k="destinationsTitle" />
             </h1>
             <p className="text-sm sm:text-base text-muted-slate mt-3 leading-relaxed">
-              Every guide below includes realistic Srinagar driving durations, altitude details, local taxi union rules, seasonal road openings, and accessibility guidance.
+              <UiText k="destinationsSubtitle" />
             </p>
           </div>
           <Link
@@ -39,7 +40,7 @@ export default function DestinationsIndexPage() {
             className="inline-flex items-center gap-2 rounded-full bg-royal-navy px-5 py-2.5 text-sm font-medium text-snow-white hover:bg-kashmir-blue self-start"
           >
             <MapPin className="h-4 w-4" aria-hidden="true" />
-            <span>Open Interactive Kashmir Map</span>
+            <span><UiText k="interactiveMap" /></span>
           </Link>
         </div>
       </div>

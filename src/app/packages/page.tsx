@@ -8,6 +8,7 @@ import { PACKAGE_CATEGORIES, TOUR_PACKAGES } from "@/data/packages";
 import { PackageCard } from "@/components/packages/PackageCard";
 import { IndicativeRatesSection } from "@/components/shared/IndicativeRatesSection";
 import { useSavedTrips } from "@/components/providers/SavedTripsProvider";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { inferSeasonFromMonth } from "@/lib/planner";
 
 function PackageSearchParamsSync({
@@ -28,6 +29,7 @@ function PackageSearchParamsSync({
 }
 
 export default function PackagesPage() {
+  const { ui } = useLanguage();
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [durationFilter, setDurationFilter] = useState("all");
   const [difficultyFilter, setDifficultyFilter] = useState("all");
@@ -91,10 +93,10 @@ export default function PackagesPage() {
             3 Days to 10 Days &bull; 12 Holiday Styles
           </p>
           <h1 className="text-3xl sm:text-5xl font-serif text-ink-slate mt-1">
-            Kashmir Tour Packages
+            {ui.packagesTitle}
           </h1>
           <p className="text-sm sm:text-base text-muted-slate mt-2 leading-relaxed">
-            Every itinerary below is a suggested blueprint crafted by our Srinagar team—request a personalised quote to tailor hotels, vehicle type, and dates.
+            {ui.packagesSubtitle}
           </p>
         </div>
 
@@ -102,7 +104,7 @@ export default function PackagesPage() {
           href="/plan-my-trip"
           className="inline-flex items-center rounded-full bg-royal-navy px-5 py-2.5 text-sm font-medium text-snow-white hover:bg-kashmir-blue self-start"
         >
-          Customise With Smart Planner
+          {ui.openPlanner}
         </Link>
       </div>
 
@@ -117,7 +119,7 @@ export default function PackagesPage() {
               : "bg-warm-ivory border-hairline text-ink-slate hover:border-kashmir-blue"
           }`}
         >
-          All Categories ({TOUR_PACKAGES.length})
+          {ui.allCategories} ({TOUR_PACKAGES.length})
         </button>
         {PACKAGE_CATEGORIES.map((cat) => (
           <button

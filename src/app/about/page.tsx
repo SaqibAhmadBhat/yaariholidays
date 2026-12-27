@@ -4,6 +4,7 @@ import Link from "next/link";
 import { MapPin, Navigation, Phone, ShieldCheck } from "lucide-react";
 import { BUSINESS_INFO } from "@/data/business";
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
+import { UiText } from "@/components/home/TranslatedHeading";
 
 export const metadata: Metadata = {
   title: "About Yaari Holidays | Local Srinagar Travel Specialists",
@@ -28,10 +29,10 @@ export default function AboutPage() {
             Srinagar-Rooted Hospitality
           </p>
           <h1 className="text-3xl sm:text-5xl font-serif text-ink-slate">
-            Local Accountability Near Srinagar Airport
+            <UiText k="aboutTitle" />
           </h1>
           <p className="text-base text-muted-slate leading-relaxed">
-            <strong>{BUSINESS_INFO.name}</strong> operates directly from Humhama, near Sheikh ul-Alam International Airport in Srinagar. Rather than outsourcing holidays through distant third-party call centres, our team plans and coordinates Kashmir trips on the ground.
+            <UiText k="aboutSubtitle" />
           </p>
           <p className="text-base text-muted-slate leading-relaxed">
             We believe great travel planning begins with honesty: transparent quotations tailored to your season, clear briefings on local union cab and Gondola booking rules, and realistic mountain driving times so families and couples genuinely enjoy Kashmir.
